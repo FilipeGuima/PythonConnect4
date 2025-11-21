@@ -5,11 +5,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="a334f156-5f9d-4f74-b420-166bbb0d20a6" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/connect_four/backend/app/services/events.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/connect_four/backend/app/services/rabbitmq_publisher.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/connect_four/backend/tests/api_tests.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/connect_four/backend/app/services/game_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/connect_four/backend/app/services/game_service.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/connect_four/backend/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/connect_four/backend/requirements.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/connect_four/backend/tests/test_engines.py" beforeDir="false" afterPath="$PROJECT_DIR$/connect_four/backend/tests/game_service_tests.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -25,6 +24,11 @@
     </option>
   </component>
   <component name="Git.Settings">
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$" value="main" />
+      </map>
+    </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
   <component name="ProjectColorInfo">{
@@ -43,10 +47,12 @@
     "ASKED_SHARE_PROJECT_CONFIGURATION_FILES": "true",
     "DefaultHtmlFileTemplate": "HTML File",
     "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "Python tests.Python tests in api_tests.py.executor": "Run",
+    "Python tests.Python tests in game_service_tests.py.executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
     "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "main",
+    "git-widget-placeholder": "testing",
     "junie.onboarding.icon.badge.shown": "true",
     "last_opened_file_path": "C:/Users/phili/OneDrive/Documentos/Philipe/Philipe/Kdg Computer Science/Second Year/Second Semester/Data 4",
     "node.js.detected.package.eslint": "true",
