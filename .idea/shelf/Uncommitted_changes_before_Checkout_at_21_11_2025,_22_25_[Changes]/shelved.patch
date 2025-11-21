@@ -1,0 +1,352 @@
+Index: connect_four/backend/app/api/games.py
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>from fastapi import APIRouter, HTTPException\nfrom pydantic import BaseModel\n\nfrom connect_four.backend.app.services.game_service import GameService\nfrom connect_four.backend.app.game.models import GameState\n\nrouter = APIRouter(prefix=\"/games\", tags=[\"Games\"])\ngames = GameService()\n\n\n# -----------------------------\n# Request Models\n# -----------------------------\nclass MoveRequest(BaseModel):\n    column: int\n\n\n# -----------------------------\n# Endpoints\n# -----------------------------\n@router.post(\"/create\")\ndef create_game():\n    game_id = games.create_game()\n    return {\"game_id\": game_id}\n\n\n@router.get(\"/{game_id}/state\", response_model=GameState)\ndef get_game_state(game_id: str):\n    try:\n        game = games.get_game(game_id)\n    except KeyError:\n        raise HTTPException(status_code=404, detail=\"Game not found\")\n\n    return GameState(\n        board=game.board.grid,\n        current_player=game.current_player,\n        winner=game.winner,\n    )\n\n\n@router.post(\"/{game_id}/move\")\ndef make_move(game_id: str, request: MoveRequest):\n    try:\n        game = games.get_game(game_id)\n    except KeyError:\n        raise HTTPException(status_code=404, detail=\"Game not found\")\n\n    try:\n        row = game.make_move(request.column)\n    except ValueError as e:\n        raise HTTPException(status_code=400, detail=str(e))\n\n    return {\n        \"row\": row,\n        \"board\": game.board.grid,\n        \"current_player\": game.current_player,\n        \"winner\": game.winner,\n    }\n\n\n@router.post(\"/{game_id}/reset\")\ndef reset_game(game_id: str):\n    try:\n        games.reset_game(game_id)\n    except KeyError:\n        raise HTTPException(status_code=404, detail=\"Game not found\")\n\n    return {\"status\": \"reset\"}\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/connect_four/backend/app/api/games.py b/connect_four/backend/app/api/games.py
+--- a/connect_four/backend/app/api/games.py	(revision d4516c28f654b7adaf2137f2e35700f8a3929ed4)
++++ b/connect_four/backend/app/api/games.py	(date 1763759922126)
+@@ -41,20 +41,19 @@
+ @router.post("/{game_id}/move")
+ def make_move(game_id: str, request: MoveRequest):
+     try:
+-        game = games.get_game(game_id)
++        row = games.make_move(game_id, request.column)
+     except KeyError:
+         raise HTTPException(status_code=404, detail="Game not found")
+-
+-    try:
+-        row = game.make_move(request.column)
+     except ValueError as e:
+         raise HTTPException(status_code=400, detail=str(e))
+ 
++    engine = games.games[game_id]["engine"]
++
+     return {
+         "row": row,
+-        "board": game.board.grid,
+-        "current_player": game.current_player,
+-        "winner": game.winner,
++        "board": engine.board.grid,
++        "current_player": engine.current_player,
++        "winner": engine.winner,
+     }
+ 
+ 
+Index: connect_four/backend/app/main.py
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>from fastapi import FastAPI\nfrom fastapi.middleware.cors import CORSMiddleware\nfrom connect_four.backend.app.api.games import router as games_router\n\n\n\napp = FastAPI()\norigins = [\n    \"http://localhost:3000\",  # React/Vue/Next/etc\n    \"http://127.0.0.1:3000\",\n    \"*\",  # (optional) allow everything during development\n]\n\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=origins,     # Or [\"*\"] for dev\n    allow_credentials=True,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)\n\napp.include_router(games_router)\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/connect_four/backend/app/main.py b/connect_four/backend/app/main.py
+--- a/connect_four/backend/app/main.py	(revision d4516c28f654b7adaf2137f2e35700f8a3929ed4)
++++ b/connect_four/backend/app/main.py	(date 1763760182135)
+@@ -1,10 +1,18 @@
+ from fastapi import FastAPI
+ from fastapi.middleware.cors import CORSMiddleware
+ from connect_four.backend.app.api.games import router as games_router
+-
+-
++from connect_four.backend.app.services.rabbitmq_publisher import rabbitmq
+ 
+ app = FastAPI()
++
++@app.on_event("startup")
++def startup_event():
++    try:
++        rabbitmq._connect()
++        print("RabbitMQ connected")
++    except Exception as e:
++        print("RabbitMQ NOT running:", e)
++
+ origins = [
+     "http://localhost:3000",  # React/Vue/Next/etc
+     "http://127.0.0.1:3000",
+Index: connect_four/backend/requirements.txt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>#api\nfastapi\nuvicorn\npydantic\nrequests\n\n# testing\npytest\nhttpx              # for API testing\npytest-asyncio     # if you test async endpoints\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/connect_four/backend/requirements.txt b/connect_four/backend/requirements.txt
+--- a/connect_four/backend/requirements.txt	(revision d4516c28f654b7adaf2137f2e35700f8a3929ed4)
++++ b/connect_four/backend/requirements.txt	(date 1763759412933)
+@@ -8,3 +8,6 @@
+ pytest
+ httpx              # for API testing
+ pytest-asyncio     # if you test async endpoints
++
++# rabbitmq
++pika
+Index: connect_four/backend/app/services/game_service.py
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>\nimport uuid\nfrom typing import Dict\n\nfrom connect_four.backend.app.game.engine import ConnectFourEngine\n\nclass GameService:\n    def __init__(self):\n        self.games: Dict[str, ConnectFourEngine] = {}\n\n    def create_game(self) -> str:\n        game_id = str(uuid.uuid4())\n        self.games[game_id] = ConnectFourEngine()\n        return game_id\n\n    def get_game(self, game_id: str) -> ConnectFourEngine:\n        if game_id not in self.games:\n            raise KeyError(\"Game not found.\")\n        return self.games[game_id]\n\n    def reset_game(self, game_id: str):\n        if game_id not in self.games:\n            raise KeyError(\"Game not found.\")\n        self.games[game_id] = ConnectFourEngine()\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/connect_four/backend/app/services/game_service.py b/connect_four/backend/app/services/game_service.py
+--- a/connect_four/backend/app/services/game_service.py	(revision d4516c28f654b7adaf2137f2e35700f8a3929ed4)
++++ b/connect_four/backend/app/services/game_service.py	(date 1763759878611)
+@@ -1,6 +1,8 @@
+ 
+ import uuid
+ from typing import Dict
++from .rabbitmq_publisher import rabbitmq
++from .events import game_created_event, move_made_event
+ 
+ from connect_four.backend.app.game.engine import ConnectFourEngine
+ 
+@@ -8,9 +10,28 @@
+     def __init__(self):
+         self.games: Dict[str, ConnectFourEngine] = {}
+ 
+-    def create_game(self) -> str:
++    def create_game(self, player1_type="HUMAN", player2_type="HUMAN"):
+         game_id = str(uuid.uuid4())
+-        self.games[game_id] = ConnectFourEngine()
++        session_id = game_id  # or generate another
++
++        game = ConnectFourEngine()
++        self.games[game_id] = {
++            "engine": game,
++            "session_id": session_id,
++            "move_number": 0,
++            "player1_type": player1_type,
++            "player2_type": player2_type
++        }
++
++        # ---- publish event ----
++        evt = game_created_event(
++            game_id=game_id,
++            session_id=session_id,
++            player1=player1_type,
++            player2=player2_type
++        )
++        rabbitmq.publish("connect4.game.created.python", evt)
++
+         return game_id
+ 
+     def get_game(self, game_id: str) -> ConnectFourEngine:
+@@ -22,3 +43,49 @@
+         if game_id not in self.games:
+             raise KeyError("Game not found.")
+         self.games[game_id] = ConnectFourEngine()
++
++    def make_move(self, game_id: str, column: int):
++        if game_id not in self.games:
++            raise KeyError("Game not found.")
++
++        game_data = self.games[game_id]
++        engine: ConnectFourEngine = game_data["engine"]
++
++        # Make move in engine
++        row = engine.make_move(column)
++
++        # Increase move count
++        game_data["move_number"] += 1
++        move_number = game_data["move_number"]
++
++        # Determine player side (A or B)
++        player_that_moved = 3 - engine.current_player
++        player_side = "A" if player_that_moved == 1 else "B"
++        # Because after engine.make_move, current_player has already switched
++
++        # Determine player type
++        if player_side == "A":
++            player_type = game_data["player1_type"]
++        else:
++            player_type = game_data["player2_type"]
++
++        # Legal moves = columns that are NOT full
++        legal_moves = [
++            c for c in range(engine.board.COLS)
++            if engine.board.grid[0][c] == 0
++        ]
++
++        # Publish event
++        evt = move_made_event(
++            game_id=game_id,
++            session_id=game_data["session_id"],
++            player_type=player_type,
++            player_side=player_side,
++            move_number=move_number,
++            board=engine.board.grid,
++            legal_moves=legal_moves,
++        )
++
++        rabbitmq.publish("connect4.move.made.python", evt)
++
++        return row
+Index: .idea/workspace.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+><?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<project version=\"4\">\n  <component name=\"AutoImportSettings\">\n    <option name=\"autoReloadType\" value=\"SELECTIVE\" />\n  </component>\n  <component name=\"ChangeListManager\">\n    <list default=\"true\" id=\"a334f156-5f9d-4f74-b420-166bbb0d20a6\" name=\"Changes\" comment=\"\">\n      <change afterPath=\"$PROJECT_DIR$/connect_four/backend/app/api/games.py\" afterDir=\"false\" />\n      <change afterPath=\"$PROJECT_DIR$/connect_four/backend/app/game/board.py\" afterDir=\"false\" />\n      <change afterPath=\"$PROJECT_DIR$/connect_four/backend/app/game/engine.py\" afterDir=\"false\" />\n      <change afterPath=\"$PROJECT_DIR$/connect_four/backend/app/game/models.py\" afterDir=\"false\" />\n      <change afterPath=\"$PROJECT_DIR$/connect_four/backend/app/main.py\" afterDir=\"false\" />\n      <change afterPath=\"$PROJECT_DIR$/connect_four/backend/app/services/game_service.py\" afterDir=\"false\" />\n      <change afterPath=\"$PROJECT_DIR$/connect_four/backend/requirements.txt\" afterDir=\"false\" />\n      <change afterPath=\"$PROJECT_DIR$/connect_four/backend/tests/test_engines.py\" afterDir=\"false\" />\n      <change afterPath=\"$PROJECT_DIR$/connect_four/docs.md\" afterDir=\"false\" />\n      <change afterPath=\"$PROJECT_DIR$/connect_four/frontend/css/style.css\" afterDir=\"false\" />\n      <change afterPath=\"$PROJECT_DIR$/connect_four/frontend/index.html\" afterDir=\"false\" />\n      <change afterPath=\"$PROJECT_DIR$/connect_four/frontend/js/main.js\" afterDir=\"false\" />\n      <change beforePath=\"$PROJECT_DIR$/.idea/misc.xml\" beforeDir=\"false\" />\n      <change beforePath=\"$PROJECT_DIR$/.idea/workspace.xml\" beforeDir=\"false\" />\n    </list>\n    <option name=\"SHOW_DIALOG\" value=\"false\" />\n    <option name=\"HIGHLIGHT_CONFLICTS\" value=\"true\" />\n    <option name=\"HIGHLIGHT_NON_ACTIVE_CHANGELIST\" value=\"false\" />\n    <option name=\"LAST_RESOLUTION\" value=\"IGNORE\" />\n  </component>\n  <component name=\"FileTemplateManagerImpl\">\n    <option name=\"RECENT_TEMPLATES\">\n      <list>\n        <option value=\"HTML File\" />\n        <option value=\"Python Script\" />\n      </list>\n    </option>\n  </component>\n  <component name=\"Git.Settings\">\n    <option name=\"RECENT_GIT_ROOT_PATH\" value=\"$PROJECT_DIR$\" />\n  </component>\n  <component name=\"ProjectColorInfo\">{\n  &quot;associatedIndex&quot;: 6\n}</component>\n  <component name=\"ProjectId\" id=\"35bCQnQxny1I3D2ovDsrwwp4ys8\" />\n  <component name=\"ProjectLevelVcsManager\">\n    <ConfirmationsSetting value=\"2\" id=\"Add\" />\n  </component>\n  <component name=\"ProjectViewState\">\n    <option name=\"hideEmptyMiddlePackages\" value=\"true\" />\n    <option name=\"showLibraryContents\" value=\"true\" />\n  </component>\n  <component name=\"PropertiesComponent\"><![CDATA[{\n  \"keyToString\": {\n    \"ASKED_SHARE_PROJECT_CONFIGURATION_FILES\": \"true\",\n    \"DefaultHtmlFileTemplate\": \"HTML File\",\n    \"ModuleVcsDetector.initialDetectionPerformed\": \"true\",\n    \"RunOnceActivity.ShowReadmeOnStart\": \"true\",\n    \"RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252\": \"true\",\n    \"RunOnceActivity.git.unshallow\": \"true\",\n    \"git-widget-placeholder\": \"main\",\n    \"junie.onboarding.icon.badge.shown\": \"true\",\n    \"last_opened_file_path\": \"C:/Users/phili/OneDrive/Documentos/Philipe/Philipe/Kdg Computer Science/Second Year/Second Semester/Data 4\",\n    \"node.js.detected.package.eslint\": \"true\",\n    \"node.js.detected.package.tslint\": \"true\",\n    \"node.js.selected.package.eslint\": \"(autodetect)\",\n    \"node.js.selected.package.tslint\": \"(autodetect)\",\n    \"nodejs_package_manager_path\": \"npm\",\n    \"to.speed.mode.migration.done\": \"true\",\n    \"vue.rearranger.settings.migration\": \"true\"\n  }\n}]]></component>\n  <component name=\"RecentsManager\">\n    <key name=\"MoveFile.RECENT_KEYS\">\n      <recent name=\"$PROJECT_DIR$/connect_four/backend\" />\n    </key>\n  </component>\n  <component name=\"SharedIndexes\">\n    <attachedChunks>\n      <set>\n        <option value=\"bundled-python-sdk-ce6832f46686-7b97d883f26b-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-252.25557.178\" />\n      </set>\n    </attachedChunks>\n  </component>\n  <component name=\"SpellCheckerSettings\" RuntimeDictionaries=\"0\" Folders=\"0\" CustomDictionaries=\"0\" DefaultDictionary=\"application-level\" UseSingleDictionary=\"true\" transferred=\"true\" />\n  <component name=\"TaskManager\">\n    <task active=\"true\" id=\"Default\" summary=\"Default task\">\n      <changelist id=\"a334f156-5f9d-4f74-b420-166bbb0d20a6\" name=\"Changes\" comment=\"\" />\n      <created>1763369370694</created>\n      <option name=\"number\" value=\"Default\" />\n      <option name=\"presentableId\" value=\"Default\" />\n      <updated>1763369370694</updated>\n      <workItem from=\"1763369371740\" duration=\"2477000\" />\n    </task>\n    <servers />\n  </component>\n  <component name=\"TypeScriptGeneratedFilesManager\">\n    <option name=\"version\" value=\"3\" />\n  </component>\n</project>
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/.idea/workspace.xml b/.idea/workspace.xml
+--- a/.idea/workspace.xml	(revision d4516c28f654b7adaf2137f2e35700f8a3929ed4)
++++ b/.idea/workspace.xml	(date 1763760110641)
+@@ -5,20 +5,12 @@
+   </component>
+   <component name="ChangeListManager">
+     <list default="true" id="a334f156-5f9d-4f74-b420-166bbb0d20a6" name="Changes" comment="">
+-      <change afterPath="$PROJECT_DIR$/connect_four/backend/app/api/games.py" afterDir="false" />
+-      <change afterPath="$PROJECT_DIR$/connect_four/backend/app/game/board.py" afterDir="false" />
+-      <change afterPath="$PROJECT_DIR$/connect_four/backend/app/game/engine.py" afterDir="false" />
+-      <change afterPath="$PROJECT_DIR$/connect_four/backend/app/game/models.py" afterDir="false" />
+-      <change afterPath="$PROJECT_DIR$/connect_four/backend/app/main.py" afterDir="false" />
+-      <change afterPath="$PROJECT_DIR$/connect_four/backend/app/services/game_service.py" afterDir="false" />
+-      <change afterPath="$PROJECT_DIR$/connect_four/backend/requirements.txt" afterDir="false" />
+-      <change afterPath="$PROJECT_DIR$/connect_four/backend/tests/test_engines.py" afterDir="false" />
+-      <change afterPath="$PROJECT_DIR$/connect_four/docs.md" afterDir="false" />
+-      <change afterPath="$PROJECT_DIR$/connect_four/frontend/css/style.css" afterDir="false" />
+-      <change afterPath="$PROJECT_DIR$/connect_four/frontend/index.html" afterDir="false" />
+-      <change afterPath="$PROJECT_DIR$/connect_four/frontend/js/main.js" afterDir="false" />
+-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" />
+-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" />
++      <change afterPath="$PROJECT_DIR$/connect_four/backend/app/services/events.py" afterDir="false" />
++      <change afterPath="$PROJECT_DIR$/connect_four/backend/app/services/rabbitmq_publisher.py" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/connect_four/backend/app/api/games.py" beforeDir="false" afterPath="$PROJECT_DIR$/connect_four/backend/app/api/games.py" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/connect_four/backend/app/services/game_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/connect_four/backend/app/services/game_service.py" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/connect_four/backend/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/connect_four/backend/requirements.txt" afterDir="false" />
+     </list>
+     <option name="SHOW_DIALOG" value="false" />
+     <option name="HIGHLIGHT_CONFLICTS" value="true" />
+@@ -34,6 +26,11 @@
+     </option>
+   </component>
+   <component name="Git.Settings">
++    <option name="RECENT_BRANCH_BY_REPOSITORY">
++      <map>
++        <entry key="$PROJECT_DIR$" value="main" />
++      </map>
++    </option>
+     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+   </component>
+   <component name="ProjectColorInfo">{
+@@ -55,7 +52,7 @@
+     "RunOnceActivity.ShowReadmeOnStart": "true",
+     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+     "RunOnceActivity.git.unshallow": "true",
+-    "git-widget-placeholder": "main",
++    "git-widget-placeholder": "rabbitMQFunctionality",
+     "junie.onboarding.icon.badge.shown": "true",
+     "last_opened_file_path": "C:/Users/phili/OneDrive/Documentos/Philipe/Philipe/Kdg Computer Science/Second Year/Second Semester/Data 4",
+     "node.js.detected.package.eslint": "true",
+Index: connect_four/backend/app/services/events.py
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/connect_four/backend/app/services/events.py b/connect_four/backend/app/services/events.py
+new file mode 100644
+--- /dev/null	(date 1763759450519)
++++ b/connect_four/backend/app/services/events.py	(date 1763759450519)
+@@ -0,0 +1,48 @@
++# connect_four/backend/app/services/events.py
++
++import uuid
++from datetime import datetime
++import json
++
++
++def serialize_board(board):
++    """Convert 2D board list → JSON string."""
++    return json.dumps(board)
++
++
++def serialize_legal_moves(legal_moves):
++    """List[int] → JSON string."""
++    return json.dumps(legal_moves)
++
++
++def game_created_event(game_id: str, session_id: str, player1: str, player2: str):
++    return {
++        "eventId": str(uuid.uuid4()),
++        "occurredAt": datetime.utcnow().isoformat(),
++        "gameId": game_id,
++        "sessionId": session_id,
++        "player1": player1,
++        "player2": player2
++    }
++
++
++def move_made_event(
++        game_id: str,
++        session_id: str,
++        player_type: str,
++        player_side: str,
++        move_number: int,
++        board,
++        legal_moves
++    ):
++    return {
++        "eventId": str(uuid.uuid4()),
++        "occurredAt": datetime.utcnow().isoformat(),
++        "gameId": game_id,
++        "sessionId": session_id,
++        "playerType": player_type,     # HUMAN / AI_EASY / AI_MEDIUM / AI_HARD
++        "playerSide": player_side,     # A or B
++        "moveNumber": move_number,
++        "serializedBoard": serialize_board(board),
++        "serializedLegalMoves": serialize_legal_moves(legal_moves)
++    }
+Index: connect_four/backend/app/services/rabbitmq_publisher.py
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/connect_four/backend/app/services/rabbitmq_publisher.py b/connect_four/backend/app/services/rabbitmq_publisher.py
+new file mode 100644
+--- /dev/null	(date 1763759439885)
++++ b/connect_four/backend/app/services/rabbitmq_publisher.py	(date 1763759439885)
+@@ -0,0 +1,41 @@
++# connect_four/backend/app/services/rabbitmq_publisher.py
++import json
++import uuid
++from datetime import datetime
++import pika
++
++
++EXCHANGE_NAME = "connect4.events"
++
++class RabbitMQPublisher:
++    def __init__(self):
++        self.connection = pika.BlockingConnection(
++            pika.ConnectionParameters(host="localhost")
++        )
++        self.channel = self.connection.channel()
++
++        self.channel.exchange_declare(
++            exchange=EXCHANGE_NAME,
++            exchange_type="topic",
++            durable=True
++        )
++
++    def publish(self, routing_key: str, payload: dict):
++        """
++        Publish JSON to RabbitMQ exchange with given routing key.
++        """
++        self.channel.basic_publish(
++            exchange=EXCHANGE_NAME,
++            routing_key=routing_key,
++            body=json.dumps(payload),
++            properties=pika.BasicProperties(
++                content_type="application/json",
++                delivery_mode=2  # make message persistent
++            )
++        )
++
++    def close(self):
++        self.connection.close()
++
++
++rabbitmq = RabbitMQPublisher()

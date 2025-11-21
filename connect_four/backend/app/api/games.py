@@ -41,20 +41,19 @@ def get_game_state(game_id: str):
 @router.post("/{game_id}/move")
 def make_move(game_id: str, request: MoveRequest):
     try:
-        game = games.get_game(game_id)
+        row = games.make_move(game_id, request.column)
     except KeyError:
         raise HTTPException(status_code=404, detail="Game not found")
-
-    try:
-        row = game.make_move(request.column)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
+    engine = games.games[game_id]["engine"]
+
     return {
         "row": row,
-        "board": game.board.grid,
-        "current_player": game.current_player,
-        "winner": game.winner,
+        "board": engine.board.grid,
+        "current_player": engine.current_player,
+        "winner": engine.winner,
     }
 
 

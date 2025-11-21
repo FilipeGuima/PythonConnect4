@@ -8,3 +8,6 @@ requests
 pytest
 httpx              # for API testing
 pytest-asyncio     # if you test async endpoints
+
+# rabbitmq
+pika
