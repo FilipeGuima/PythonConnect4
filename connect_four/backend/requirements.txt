@@ -1,0 +1,10 @@
+#api
+fastapi
+uvicorn
+pydantic
+requests
+
+# testing
+pytest
+httpx              # for API testing
+pytest-asyncio     # if you test async endpoints
