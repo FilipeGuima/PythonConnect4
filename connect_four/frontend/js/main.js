@@ -1,47 +1,45 @@
-const API_BASE = "http://localhost:8000/games";
+// ------------------------------
+// MULTIPLAYER CONNECT 4 FRONTEND
+// ------------------------------
 
-let gameId = null;
-let currentPlayer = 1;
-let board = createEmptyBoard();
-let gameOver = false;
-
-// DOM Elements
-const newGameBtn = document.getElementById("new-game-btn");
-const statusText = document.getElementById("status-text");
 const boardDiv = document.getElementById("board");
+const statusText = document.getElementById("status-text");
 const errorBox = document.getElementById("error-message");
-
 const player1Card = document.getElementById("player1");
 const player2Card = document.getElementById("player2");
+const newGameBtn = document.getElementById("new-game-btn");
+
+// ------------------------------
+// GAME STATE
+// ------------------------------
+let board = createEmptyBoard();
+let currentPlayer = 1;
+let gameOver = false;
+let playerId = null;
+let playerNum = null;
+let sessionId = null;
+let ws = null;
 
 // ------------------------------
 // HELPERS
 // ------------------------------
 function createEmptyBoard() {
-    return Array.from({ length: 6 }, () =>
-        Array.from({ length: 7 }, () => 0)
-    );
+    return Array.from({ length: 6 }, () => Array.from({ length: 7 }, () => 0));
 }
 
 function showError(msg) {
     errorBox.style.display = "block";
     errorBox.textContent = msg;
-
-    setTimeout(() => {
-        errorBox.style.display = "none";
-    }, 2000);
+    setTimeout(() => (errorBox.style.display = "none"), 2000);
 }
 
 function updatePlayerHighlight() {
-    if (!gameId || gameOver) return;
-
     player1Card.classList.remove("active", "winner", "loser");
     player2Card.classList.remove("active", "winner", "loser");
 
-    if (currentPlayer === 1) {
-        player1Card.classList.add("active");
-    } else {
-        player2Card.classList.add("active");
+    if (!gameOver) {
+        if (currentPlayer === 1) player1Card.classList.add("active");
+        else player2Card.classList.add("active");
     }
 }
 
@@ -57,70 +55,6 @@ function applyWinnerHighlight(winner) {
         player1Card.classList.add("loser");
     }
 }
-
-// ------------------------------
-// INITIAL RENDER
-// ------------------------------
-document.addEventListener("DOMContentLoaded", () => {
-    renderBoard();
-    updatePlayerHighlight();
-});
-
-// ------------------------------
-// GAME INITIALIZATION
-// ------------------------------
-newGameBtn.addEventListener("click", async () => {
-    const res = await fetch(`${API_BASE}/create`, { method: "POST" });
-    const data = await res.json();
-
-    gameId = data.game_id;
-    gameOver = false;
-
-    boardDiv.classList.remove("board-locked");
-
-    // reset UI
-    player1Card.classList.remove("winner", "loser");
-    player2Card.classList.remove("winner", "loser");
-    errorBox.style.display = "none";
-
-    await fetchState();
-    renderBoard();
-    updatePlayerHighlight();
-});
-
-// ------------------------------
-// FETCH GAME STATE
-// ------------------------------
-async function fetchState() {
-    const res = await fetch(`${API_BASE}/${gameId}/state`);
-    const data = await res.json();
-
-    board = data.board;
-    currentPlayer = data.current_player;
-
-    if (data.winner === null) {
-        // Game ongoing
-        statusText.textContent = `Player ${currentPlayer}'s turn`;
-        gameOver = false;
-        return;
-    }
-
-    // --- Game Over ---
-    gameOver = true;
-    boardDiv.classList.add("board-locked");
-
-    if (data.winner === 0) {
-        // Draw
-        statusText.textContent = `Draw! 🤝`;
-        player1Card.classList.remove("active");
-        player2Card.classList.remove("active");
-    } else {
-        // Normal win
-        applyWinnerHighlight(data.winner);
-        statusText.textContent = `Player ${data.winner} wins! 🎉`;
-    }
-}
-
 
 // ------------------------------
 // RENDER BOARD
@@ -155,47 +89,108 @@ function renderBoard() {
 // ------------------------------
 // HANDLE MOVE
 // ------------------------------
-async function handleMove(column) {
+function handleMove(column) {
     if (gameOver) return;
 
-    const res = await fetch(`${API_BASE}/${gameId}/move`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ column }),
-    });
-
-    if (!res.ok) {
-        const err = await res.json();
-        if (err.detail.includes("column") || err.detail.includes("full")) {
-            showError("Column is full!");
-        } else {
-            showError(err.detail);
-        }
-        return;
+    if (currentPlayer !== playerNum) {
+        return showError("It's not your turn!");
     }
 
-    const data = await res.json();
-    board = data.board;
-    currentPlayer = data.current_player;
+    if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ action: "move", column }));
+    }
+}
+
+// ------------------------------
+// WEBSOCKET SETUP
+// ------------------------------
+function connectWebSocket() {
+    if (!sessionId || !playerId) return showError("Missing sessionId or playerId!");
+
+    ws = new WebSocket(`ws://localhost:8000/ws/connect4/${sessionId}/${playerId}`);
+
+    ws.onopen = () => console.log("Connected to WebSocket!");
+
+    ws.onmessage = (event) => {
+        const msg = JSON.parse(event.data);
+
+        if (msg.error) {
+            showError(msg.error);
+            return;
+        }
+
+        if (msg.board) {
+            board = msg.board;
+            currentPlayer = msg.current_player;
+            gameOver = msg.winner !== null;
+
+            renderBoard();
+
+            if (msg.winner === 0) {
+                statusText.textContent = "Draw! 🤝";
+                player1Card.classList.remove("active");
+                player2Card.classList.remove("active");
+            } else if (msg.winner) {
+                applyWinnerHighlight(msg.winner);
+                statusText.textContent = `Player ${msg.winner} wins! 🎉`;
+            } else {
+                statusText.textContent = `Player ${currentPlayer}'s turn`;
+            }
+
+            updatePlayerHighlight();
+        }
+    };
+
+    ws.onclose = () => console.log("WebSocket disconnected");
+    ws.onerror = (err) => console.error("WebSocket error:", err);
+}
+
+// ------------------------------
+// AUTO-CONNECT FROM URL
+// ------------------------------
+function autoConnectFromURL() {
+    const urlParams = new URLSearchParams(window.location.search);
+    sessionId = urlParams.get("sessionId");
+    playerId = urlParams.get("playerId");
+    playerNum = playerId === "player1" ? 1 : 2;
+
+    if (sessionId && playerId) {
+        board = createEmptyBoard();
+        currentPlayer = 1;
+        gameOver = false;
+        renderBoard();
+        updatePlayerHighlight();
+        connectWebSocket();
+    } else {
+        showError("Missing sessionId or playerId in URL");
+    }
+}
+
+// ------------------------------
+// NEW GAME BUTTON (optional for local testing)
+// ------------------------------
+newGameBtn.addEventListener("click", () => {
+    const randomSession = `session_${Math.floor(Math.random() * 10000)}`;
+    const randomPlayer = prompt("Enter your player ID (player1/player2):");
+    if (!["player1", "player2"].includes(randomPlayer)) return showError("Invalid player ID!");
+
+    sessionId = randomSession;
+    playerId = randomPlayer;
+    playerNum = playerId === "player1" ? 1 : 2;
+
+    board = createEmptyBoard();
+    currentPlayer = 1;
+    gameOver = false;
+
+    player1Card.classList.remove("winner", "loser");
+    player2Card.classList.remove("winner", "loser");
 
     renderBoard();
-
-    if (data.winner !== null) {
-        gameOver = true;
-        boardDiv.classList.add("board-locked");
-
-        if (data.winner === 0) {
-            statusText.textContent = "Draw! 🤝";
-            player1Card.classList.remove("active");
-            player2Card.classList.remove("active");
-        } else {
-            applyWinnerHighlight(data.winner);
-            statusText.textContent = `Player ${data.winner} wins! 🎉`;
-        }
-    } else {
-        statusText.textContent = `Player ${currentPlayer}'s turn`;
-    }
-
-
     updatePlayerHighlight();
-}
+    connectWebSocket();
+});
+
+// ------------------------------
+// INITIALIZE
+// ------------------------------
+document.addEventListener("DOMContentLoaded", autoConnectFromURL);
