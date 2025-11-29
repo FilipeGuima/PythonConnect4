@@ -1,5 +1,8 @@
 from fastapi import WebSocket, WebSocketDisconnect, APIRouter
+
+from connect_four.backend.app.events.dto import create_move_made_event
 from connect_four.backend.app.services.multiplayer import multiplayer_manager
+from connect_four.backend.app.events.rabbitmq_publisher import rabbitmq_publisher
 
 router = APIRouter(prefix="/ws", tags=["WebSocket"])
 
@@ -15,10 +18,13 @@ async def websocket_endpoint(websocket: WebSocket, session_id: str, player_id: s
 
     session.add_player(player_id, websocket)
 
+
     try:
         while True:
             data = await websocket.receive_json()
             action = data.get("action")
+
+
             if action == "move":
                 column = data.get("column")
 
@@ -33,6 +39,25 @@ async def websocket_endpoint(websocket: WebSocket, session_id: str, player_id: s
                 except ValueError as e:
                     await websocket.send_json({"error": str(e)})
                     continue
+
+                    # Determine player side
+                player_side = 1 if player_id == "player1" else 2
+                player_type = session.get_player_type(player_id)  # implement this
+                    # Serialise legal moves for AI player (or empty if human)
+                serialised_board = session.engine.board.serialise()
+                legal_moves_list = session.engine.get_legal_moves()  # e.g., [0, 2, 3, 5]
+                serialised_legal_moves = ",".join(str(c) for c in legal_moves_list)  # "0,2,3,5"
+
+                move_event_payload = create_move_made_event(
+                    session_id=session.session_id,
+                    player_type=player_type,
+                    player_side=player_side,
+                    move_number=session.engine.get_move_count(),
+                    serialised_board=serialised_board,
+                    serialised_legal_moves=serialised_legal_moves
+                )
+                print(f"Publishing MoveMadeEvent: {move_event_payload}")
+                rabbitmq_publisher.publish_move_made(move_event_payload)
 
                 # Check for winner
                 winner = session.engine.winner

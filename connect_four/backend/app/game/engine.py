@@ -25,6 +25,13 @@ class ConnectFourEngine:
 
         return row
 
+    def get_move_count(self):
+        return self.move_count
+
+    def get_legal_moves(self):
+        """Return a list of column indices where a move can still be made."""
+        return [c for c in range(len(self.board.grid[0])) if self.board.grid[0][c] == 0]
+
     def _check_win(self, row: int, col: int, player: int) -> bool:
         return (
             self._check_dir(row, col, player, 0, 1) or   # horizontal

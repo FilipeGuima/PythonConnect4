@@ -4,10 +4,13 @@ from connect_four.backend.app.game.engine import ConnectFourEngine
 
 router = APIRouter(prefix="/ws", tags=["multiplayer"])
 
+
 class Player:
-    def __init__(self, player_id: str, websocket: WebSocket):
+    def __init__(self, player_id: str, websocket: WebSocket, player_type: str = "HUMAN"):
         self.player_id = player_id
         self.websocket = websocket
+        self.player_type = player_type  # store the type: HUMAN or AI
+
 
 class GameSession:
     def __init__(self, session_id: str):
@@ -16,8 +19,8 @@ class GameSession:
         self.players: Dict[str, Player] = {}
         self.current_turn_player: str = None
 
-    def add_player(self, player_id: str, websocket: WebSocket):
-        self.players[player_id] = Player(player_id, websocket)
+    def add_player(self, player_id: str, websocket: WebSocket, player_type: str = "HUMAN"):
+        self.players[player_id] = Player(player_id, websocket, player_type)
         if self.current_turn_player is None:
             self.current_turn_player = player_id
 
@@ -33,6 +36,14 @@ class GameSession:
                 return player.websocket
         return None
 
+    def get_player_type(self, player_id: str) -> str:
+        """Return the type of a player (HUMAN or AI)"""
+        player = self.players.get(player_id)
+        if player:
+            return player.player_type
+        return "HUMAN"  # default if somehow missing
+
+
 class MultiplayerManager:
     def __init__(self):
         self.sessions: Dict[str, GameSession] = {}
@@ -45,7 +56,9 @@ class MultiplayerManager:
     def get_session(self, session_id: str) -> GameSession:
         return self.sessions.get(session_id)
 
+
 multiplayer_manager = MultiplayerManager()
+
 
 # -------------------------------
 # WebSocket endpoint

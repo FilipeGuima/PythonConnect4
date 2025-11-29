@@ -23,3 +23,9 @@ class Board:
 
         # Should never trigger because we check validity first
         raise RuntimeError("Column unexpectedly full.")
+
+    def serialise(self) -> str:
+        """Return the board as a single string with 'o', 'a', 'b' for empty, player1, player2."""
+        mapping = {0: 'o', 1: 'a', 2: 'b'}
+        # Flatten the board row by row into a single string, separated by spaces
+        return " ".join(mapping[cell] for row in self.grid for cell in row)

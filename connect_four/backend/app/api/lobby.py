@@ -2,8 +2,13 @@
 from fastapi import APIRouter
 from pydantic import BaseModel
 from connect_four.backend.app.services.multiplayer import multiplayer_manager
+from connect_four.backend.app.events.rabbitmq_publisher import rabbitmq_publisher
+from connect_four.backend.app.events.dto import create_game_created_event
+from connect_four.backend.app.events.player_type import convert_player_type, InvalidPlayerType
+import uuid
 
 router = APIRouter(prefix="/lobby", tags=["Lobby"])
+
 
 class GameCreateRequest(BaseModel):
     sessionId: str
@@ -11,6 +16,7 @@ class GameCreateRequest(BaseModel):
     player2Id: str | None = None
     player1Type: str  # "human" or "AI"
     player2Type: str
+
 
 @router.post("/create-game")
 async def create_game(req: GameCreateRequest):
@@ -21,9 +27,26 @@ async def create_game(req: GameCreateRequest):
 
     # Add players if provided
     if req.player1Id:
-        session.add_player(req.player1Id, None)  # None for websocket, will connect later
+        session.add_player(req.player1Id, None)
     if req.player2Id:
         session.add_player(req.player2Id, None)
+
+    try:
+        player1_type = convert_player_type(req.player1Type)
+        player2_type = convert_player_type(req.player2Type)
+    except InvalidPlayerType as e:
+        return {"error": str(e)}
+
+
+    # Create event payload for RabbitMQ
+    event_payload = create_game_created_event(
+        session_id=req.sessionId,
+        player1_type=player1_type,
+        player2_type=player2_type
+    )
+
+    # Publish event
+    rabbitmq_publisher.publish_game_created(event_payload)
 
     return {
         "message": "Game created successfully",

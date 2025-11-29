@@ -1,5 +1,651 @@
 POST http://localhost:8000/lobby/create-game
 Content-Type: application/json
+Content-Length: 161
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "c1f3e8a4-7d6b-4f2a-9b1e-5d4a2f3c6e7b",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T164508.200.json
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 161
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "c1f3e8a4-7d6b-4f2a-9b1e-5d4a2f3c6e7b",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T164459.500.txt
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 161
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "c1f3e8a4-7d6b-4f2a-9b1e-5d4a2f3c6e7b",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T164450.500.txt
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 161
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "c1f3e8a4-7d6b-4f2a-9b1e-5d4a2f3c6e7b",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T163215.200.json
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 161
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "c1f3e8a4-7d6b-4f2a-9b1e-5d4a2f3c6e7b",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T162905.200.json
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 161
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "c1f3e8a4-7d6b-4f2a-9b1e-5d4a2f3c6e7b",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T162225.200.json
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 161
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "c1f3e8a4-7d6b-4f2a-9b1e-5d4a2f3c6e7b",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T162043.200.json
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 161
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "c1f3e8a4-7d6b-4f2a-9b1e-5d4a2f3c6e7b",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T161855.200.json
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 161
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "c1f3e8a4-7d6b-4f2a-9b1e-5d4a2f3c6e7b",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T161354.200.json
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 161
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "c1f3e8a4-7d6b-4f2a-9b1e-5d4a2f3c6e7b",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T150209.200.json
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 161
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "c1f3e8a4-7d6b-4f2a-9b1e-5d4a2f3c6e7b",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T150018.500.txt
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 161
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "c1f3e8a4-7d6b-4f2a-9b1e-5d4a2f3c6e7b",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T150007.500.txt
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 161
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "c1f3e8a4-7d6b-4f2a-9b1e-5d4a2f3c6e7b",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T145926.200.json
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 132
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "test123",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T145827.200.json
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 132
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "test123",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T145717.200.json
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 132
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "test123",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T145707.200.json
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 132
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "test123",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T145644.200.json
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 132
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "test123",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T145533.200.json
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 132
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "test123",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T145213.200.json
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 132
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "test123",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T145200.500.txt
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 132
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "test123",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T144810.200.json
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 132
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "test123",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T144605.200.json
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 132
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "test123",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T144508.500.txt
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 132
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "test123",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T143728.200.json
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 132
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "test123",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T143550.200.json
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 132
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "test123",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T143529.200.json
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 132
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "test123",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T143236.200.json
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 132
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "test123",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T143215.200.json
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 132
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "test123",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T143037.500.txt
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 132
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "test123",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T142704.200.json
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 133
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "test1234",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T142433.500.txt
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 132
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "test123",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T142412.500.txt
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 132
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "test123",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T141949.200.json
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 132
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "test123",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
+<> 2025-11-29T141459.200.json
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
 Content-Length: 132
 User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
 Accept-Encoding: br, deflate, gzip, x-gzip

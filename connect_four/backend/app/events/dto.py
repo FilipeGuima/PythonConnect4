@@ -1,0 +1,27 @@
+import json
+
+def create_game_created_event(session_id: str, player1_type: str, player2_type: str):
+    return {
+        "sessionId": session_id,
+        "player1": player1_type,   # must match Java PlayerType enum: HUMAN, AI
+        "player2": player2_type
+    }
+
+def create_move_made_event(session_id: str,
+                           player_type: str,
+                           player_side: int,  # 1 or 2
+                           move_number: int,
+                           serialised_board: str,
+                           serialised_legal_moves: str):
+    """
+    Serialize serialised_board and legal moves to strings.
+    player_side: 1 -> "A", 2 -> "B"
+    """
+    return {
+        "sessionId": session_id,
+        "playerType": player_type,
+        "playerSide": "A" if player_side == 1 else "B",
+        "moveNumber": move_number,
+        "serializedBoard": serialised_board,
+        "serializedLegalMoves": serialised_legal_moves if serialised_legal_moves is not None else ""
+    }
