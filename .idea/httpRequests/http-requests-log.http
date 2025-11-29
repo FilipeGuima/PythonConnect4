@@ -13,6 +13,25 @@ Accept: */*
   "player2Type": "human"
 }
 
+<> 2025-11-29T164718.200.json
+
+###
+
+POST http://localhost:8000/lobby/create-game
+Content-Type: application/json
+Content-Length: 161
+User-Agent: IntelliJ HTTP Client/PyCharm 2025.2.1.1
+Accept-Encoding: br, deflate, gzip, x-gzip
+Accept: */*
+
+{
+  "sessionId": "c1f3e8a4-7d6b-4f2a-9b1e-5d4a2f3c6e7b",
+  "player1Id": "player1",
+  "player2Id": "player2",
+  "player1Type": "human",
+  "player2Type": "human"
+}
+
 <> 2025-11-29T164508.200.json
 
 ###
