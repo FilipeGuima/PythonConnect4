@@ -17,6 +17,7 @@ class GameSession:
         self.session_id = session_id
         self.engine = ConnectFourEngine()
         self.players: Dict[str, Player] = {}
+        self.player_types: Dict[str, str] = {}  # "HUMAN", "AI_EASY", etc.
         self.current_turn_player: str = None
 
     def add_player(self, player_id: str, websocket: WebSocket, player_type: str = "HUMAN"):
@@ -42,6 +43,9 @@ class GameSession:
         if player:
             return player.player_type
         return "HUMAN"  # default if somehow missing
+
+    def set_player_type(self, player_id: str, player_type: str):
+        self.player_types[player_id] = player_type
 
 
 class MultiplayerManager:

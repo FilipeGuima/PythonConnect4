@@ -25,11 +25,11 @@ async def create_game(req: GameCreateRequest):
     if not session:
         session = multiplayer_manager.create_session(req.sessionId)
 
-    # Add players if provided
-    if req.player1Id:
-        session.add_player(req.player1Id, None)
-    if req.player2Id:
-        session.add_player(req.player2Id, None)
+    session.add_player(req.player1Id, None)
+    session.player_types[req.player1Id] = req.player1Type
+
+    session.add_player(req.player2Id, None)
+    session.player_types[req.player2Id] = req.player2Type
 
     try:
         player1_type = convert_player_type(req.player1Type)

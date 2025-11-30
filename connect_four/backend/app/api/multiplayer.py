@@ -3,6 +3,7 @@ from fastapi import WebSocket, WebSocketDisconnect, APIRouter
 from connect_four.backend.app.events.dto import create_move_made_event
 from connect_four.backend.app.services.multiplayer import multiplayer_manager
 from connect_four.backend.app.events.rabbitmq_publisher import rabbitmq_publisher
+from connect_four.backend.app.services.ai_turn_manager import maybe_trigger_ai_turn
 
 router = APIRouter(prefix="/ws", tags=["WebSocket"])
 
@@ -39,8 +40,7 @@ async def websocket_endpoint(websocket: WebSocket, session_id: str, player_id: s
                 except ValueError as e:
                     await websocket.send_json({"error": str(e)})
                     continue
-
-                    # Determine player side
+                # Determine player side
                 player_side = 1 if player_id == "player1" else 2
                 player_type = session.get_player_type(player_id)  # implement this
                     # Serialise legal moves for AI player (or empty if human)
@@ -76,6 +76,9 @@ async def websocket_endpoint(websocket: WebSocket, session_id: str, player_id: s
                         "current_player": 1 if session.current_turn_player == "player1" else 2,
                         "winner": winner
                     })
+
+                await maybe_trigger_ai_turn(session)
+
     except WebSocketDisconnect:
         # Remove player if disconnects
         del session.players[player_id]
