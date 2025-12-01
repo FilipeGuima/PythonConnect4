@@ -61,6 +61,18 @@ class RabbitMQPublisher:
             properties=properties
         )
 
+    def publish_game_result(self, payload: dict):
+        properties = pika.BasicProperties(
+            content_type='application/json',
+            headers={'__TypeId__': 'be.kdg.banditgames.common.events.GameResultEvent'}
+        )
+        self.channel.basic_publish(
+            exchange='connect4.events',
+            routing_key='connect4.game.result.event',
+            body=json.dumps(payload),
+            properties=properties
+        )
+
     def close(self):
         if self.connection and self.connection.is_open:
             self.connection.close()

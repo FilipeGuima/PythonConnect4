@@ -1,4 +1,3 @@
-import json
 
 def create_game_created_event(session_id: str, player1_type: str, player2_type: str):
     return {
@@ -24,4 +23,10 @@ def create_move_made_event(session_id: str,
         "moveNumber": move_number,
         "serializedBoard": serialised_board,
         "serializedLegalMoves": serialised_legal_moves if serialised_legal_moves is not None else ""
+    }
+
+def create_game_result_event(session_id: str, game_result: str):
+    return {
+        "sessionId": session_id,
+        "gameResult": game_result
     }

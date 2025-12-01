@@ -1,6 +1,6 @@
 import asyncio
 from connect_four.backend.app.services.ai_service import request_ai_move
-from connect_four.backend.app.events.dto import create_move_made_event
+from connect_four.backend.app.events.dto import create_move_made_event, create_game_result_event
 from connect_four.backend.app.events.rabbitmq_publisher import rabbitmq_publisher
 from connect_four.backend.app.services.multiplayer import send_to_player
 
@@ -38,7 +38,7 @@ async def maybe_trigger_ai_turn(session):
 
     # Request AI move
     ai_response = await request_ai_move(ai_request)
-    ai_move = int(ai_response["recommendedMove"]) # why is this a string must change in java
+    ai_move = int(ai_response["recommendedMove"])  # TODO: change in Java
 
     # Apply AI move
     session.engine.make_move(ai_move)
@@ -67,7 +67,23 @@ async def maybe_trigger_ai_turn(session):
     # Evaluate board
     winner = session.engine.winner
 
-    # Switch turn
+    # --- NEW SECTION: publish GameResultEvent if game ended ---
+    if winner is not None or len(session.engine.get_legal_moves()) == 0:
+        if winner is None:
+            game_result = "DRAW"
+        else:
+            game_result = "A" if winner == 1 else "B"
+
+        game_result_payload = create_game_result_event(
+            session_id=session.session_id,
+            game_result=game_result
+        )
+
+        print(f"Publishing GameResultEvent: {game_result_payload}")
+        rabbitmq_publisher.publish_game_result(game_result_payload)
+    # ------------------------------------------------------------
+
+    # Switch turn (only if not ended)
     if winner is None:
         for pid in session.players:
             if pid != current_pid:
@@ -81,6 +97,10 @@ async def maybe_trigger_ai_turn(session):
             "current_player": 1 if session.current_turn_player == "player1" else 2,
             "winner": winner
         })
+
+    # Stop recursion if game ended
+    if winner is not None or len(session.engine.get_legal_moves()) == 0:
+        return
 
     # Recursively allow consecutive AI turns
     await maybe_trigger_ai_turn(session)

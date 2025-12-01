@@ -1,6 +1,6 @@
 from fastapi import WebSocket, WebSocketDisconnect, APIRouter
 
-from connect_four.backend.app.events.dto import create_move_made_event
+from connect_four.backend.app.events.dto import create_move_made_event, create_game_result_event
 from connect_four.backend.app.services.multiplayer import multiplayer_manager, send_to_player
 from connect_four.backend.app.events.rabbitmq_publisher import rabbitmq_publisher
 from connect_four.backend.app.services.ai_turn_manager import maybe_trigger_ai_turn
@@ -63,6 +63,21 @@ async def websocket_endpoint(websocket: WebSocket, session_id: str, player_id: s
 
                 # Check for winner
                 winner = session.engine.winner
+
+                # If the game ended, publish the GameResultEvent
+                if winner is not None or len(session.engine.get_legal_moves()) == 0:
+                    if winner is None:
+                        game_result = "DRAW"
+                    else:
+                        game_result = "A" if winner == 1 else "B"
+
+                    game_result_payload = create_game_result_event(
+                        session_id=session.session_id,
+                        game_result=game_result
+                    )
+
+                    print(f"Publishing GameResultEvent: {game_result_payload}")
+                    rabbitmq_publisher.publish_game_result(game_result_payload)
 
                 # Switch turn if no winner
                 if winner is None:
