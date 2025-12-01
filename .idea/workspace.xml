@@ -5,8 +5,29 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="a334f156-5f9d-4f74-b420-166bbb0d20a6" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/httpRequests/2025-11-27T222745.200.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/httpRequests/2025-11-28T110018.200.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/httpRequests/2025-11-29T141459.200.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/httpRequests/2025-11-29T141949.200.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/httpRequests/2025-11-29T142412.500.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/httpRequests/2025-11-29T142433.500.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/httpRequests/2025-11-29T142704.200.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/httpRequests/2025-11-29T143037.500.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/httpRequests/2025-11-29T143215.200.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/httpRequests/2025-11-29T143236.200.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/httpRequests/2025-11-29T143529.200.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/httpRequests/2025-11-29T143550.200.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/httpRequests/2025-11-29T143728.200.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/httpRequests/2025-11-29T144508.500.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/httpRequests/2025-11-29T144605.200.json" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/httpRequests/http-requests-log.http" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/httpRequests/http-requests-log.http" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/connect_four/backend/app/api/lobby.py" beforeDir="false" afterPath="$PROJECT_DIR$/connect_four/backend/app/api/lobby.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/connect_four/backend/app/api/multiplayer.py" beforeDir="false" afterPath="$PROJECT_DIR$/connect_four/backend/app/api/multiplayer.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/connect_four/backend/app/services/ai_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/connect_four/backend/app/services/ai_service.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/connect_four/backend/app/services/ai_turn_manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/connect_four/backend/app/services/ai_turn_manager.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/connect_four/backend/app/services/multiplayer.py" beforeDir="false" afterPath="$PROJECT_DIR$/connect_four/backend/app/services/multiplayer.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/connect_four/backend/tests/multiplayer_tests.http" beforeDir="false" afterPath="$PROJECT_DIR$/connect_four/backend/tests/multiplayer_tests.http" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -44,29 +65,31 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;ASKED_SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
-    &quot;DefaultHtmlFileTemplate&quot;: &quot;HTML File&quot;,
-    &quot;HTTP Request.multiplayer_tests | Create a new Connect 4 game.executor&quot;: &quot;Run&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;Python tests.Python tests in api_tests.py.executor&quot;: &quot;Run&quot;,
-    &quot;Python tests.Python tests in game_service_tests.py.executor&quot;: &quot;Run&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;feat/#69-multiplayer&quot;,
-    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/phili/OneDrive/Documentos/Philipe/Philipe/Kdg Computer Science/Second Year/Second Semester/Data 4&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ASKED_SHARE_PROJECT_CONFIGURATION_FILES": "true",
+    "DefaultHtmlFileTemplate": "HTML File",
+    "HTTP Request.multiplayer_tests | #2.executor": "Run",
+    "HTTP Request.multiplayer_tests | Create a new Connect 4 game.executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "Python tests.Python tests in api_tests.py.executor": "Run",
+    "Python tests.Python tests in game_service_tests.py.executor": "Run",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
+    "git-widget-placeholder": "feat/#36-37-AI",
+    "junie.onboarding.icon.badge.shown": "true",
+    "last_opened_file_path": "C:/Users/phili/OneDrive/Documentos/Philipe/Philipe/Kdg Computer Science/Second Year/Second Semester/Data 4",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "to.speed.mode.migration.done": "true",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$/connect_four/backend" />
@@ -78,6 +101,7 @@
         <entry key="HttpClient.HttpRequestRunConfigurationType">
           <value>
             <map>
+              <entry key="multiplayer_tests | #2" value="STOPPED" />
               <entry key="multiplayer_tests | Create a new Connect 4 game" value="STOPPED" />
             </map>
           </value>
@@ -85,12 +109,19 @@
       </map>
     </option>
   </component>
-  <component name="RunManager">
+  <component name="RunManager" selected="HTTP Request.multiplayer_tests | Create a new Connect 4 game">
     <configuration name="multiplayer_tests | Create a new Connect 4 game" type="HttpClient.HttpRequestRunConfigurationType" factoryName="HTTP Request" temporary="true" nameIsGenerated="true" path="$PROJECT_DIR$/connect_four/backend/tests/multiplayer_tests.http" executionIdentifier="Create a new Connect 4 game" runType="Run single request">
+      <method v="2" />
+    </configuration>
+    <configuration name="multiplayer_tests | #2" type="HttpClient.HttpRequestRunConfigurationType" factoryName="HTTP Request" temporary="true" nameIsGenerated="true" path="$PROJECT_DIR$/connect_four/backend/tests/multiplayer_tests.http" executionIdentifier="#2" index="2" runType="Run single request">
       <method v="2" />
     </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="HTTP Request.multiplayer_tests | Create a new Connect 4 game" />
+        <item itemvalue="HTTP Request.multiplayer_tests | #2" />
+        <item itemvalue="HTTP Request.multiplayer_tests | Create a new Connect 4 game" />
+        <item itemvalue="HTTP Request.multiplayer_tests | Create a new Connect 4 game" />
         <item itemvalue="HTTP Request.multiplayer_tests | Create a new Connect 4 game" />
       </list>
     </recent_temporary>
@@ -98,8 +129,8 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-js-predefined-d6986cc7102b-b598e85cdad2-JavaScript-PY-252.25557.178" />
-        <option value="bundled-python-sdk-ce6832f46686-7b97d883f26b-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-252.25557.178" />
+        <option value="bundled-js-predefined-d6986cc7102b-a71380e98a7c-JavaScript-PY-252.28238.29" />
+        <option value="bundled-python-sdk-a101402ee41c-968fe969f28a-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-252.28238.29" />
       </set>
     </attachedChunks>
   </component>
@@ -114,6 +145,7 @@
       <workItem from="1763369371740" duration="2477000" />
       <workItem from="1764278754387" duration="1095000" />
       <workItem from="1764320265675" duration="3707000" />
+      <workItem from="1764547125639" duration="4096000" />
     </task>
     <servers />
   </component>

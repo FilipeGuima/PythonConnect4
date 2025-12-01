@@ -2,6 +2,7 @@ import asyncio
 from connect_four.backend.app.services.ai_service import request_ai_move
 from connect_four.backend.app.events.dto import create_move_made_event
 from connect_four.backend.app.events.rabbitmq_publisher import rabbitmq_publisher
+from connect_four.backend.app.services.multiplayer import send_to_player
 
 
 async def maybe_trigger_ai_turn(session):
@@ -37,7 +38,7 @@ async def maybe_trigger_ai_turn(session):
 
     # Request AI move
     ai_response = await request_ai_move(ai_request)
-    ai_move = ai_response["move"]
+    ai_move = int(ai_response["recommendedMove"]) # why is this a string must change in java
 
     # Apply AI move
     session.engine.make_move(ai_move)
@@ -74,7 +75,7 @@ async def maybe_trigger_ai_turn(session):
 
     # Broadcast game state after AI move
     for pid, player in session.players.items():
-        await player.websocket.send_json({
+        await send_to_player(player, {
             "action": "update",
             "board": session.engine.board.grid,
             "current_player": 1 if session.current_turn_player == "player1" else 2,

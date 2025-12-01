@@ -63,6 +63,11 @@ class MultiplayerManager:
 
 multiplayer_manager = MultiplayerManager()
 
+async def send_to_player(player, message: dict):
+    """Send a message only if the player is human (has a websocket)."""
+    if getattr(player, "websocket", None) is not None:
+        await player.websocket.send_json(message)
+
 
 # -------------------------------
 # WebSocket endpoint

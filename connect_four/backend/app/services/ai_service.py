@@ -1,6 +1,6 @@
 import httpx
 
-AI_SERVICE_URL = "http://localhost:8080/ai"  # TODO: move to env var later
+AI_SERVICE_URL = "http://localhost:8080/api/gameplay/ai-move"  # TODO: move to env var later
 
 async def request_ai_move(ai_request: dict) -> dict:
     async with httpx.AsyncClient() as client:
