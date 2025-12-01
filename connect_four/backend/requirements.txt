@@ -1,8 +1,9 @@
 #api
 fastapi
-uvicorn
+uvicorn[standard]
 pydantic
 requests
+httpx
 
 # testing
 pytest

@@ -7,7 +7,7 @@ Content-Type: application/json
   "player1Id": "player1",
   "player2Id": "ai",
   "player1Type": "human",
-  "player2Type": "AI_EASY"
+  "player2Type": "AI_HARD"
 }
 
 ###
