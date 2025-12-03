@@ -48,8 +48,10 @@ async def maybe_trigger_ai_turn(session):
     legal_moves_list = session.engine.get_legal_moves()
     serialised_legal_moves = ",".join(str(c) for c in legal_moves_list)
 
+    first_player_id = next(iter(session.players.keys()))
+
     # Determine sides
-    player_side = 1 if current_pid == "player1" else 2
+    player_side = 1 if current_pid == first_player_id else 2
 
     # Publish MoveMadeEvent for AI move
     move_event_payload = create_move_made_event(
@@ -89,13 +91,18 @@ async def maybe_trigger_ai_turn(session):
             if pid != current_pid:
                 session.current_turn_player = pid
 
+    player_ids = list(session.players.keys())
+    current_player_side = 1 if session.current_turn_player == player_ids[0] else 2
+
     # Broadcast game state after AI move
     for pid, player in session.players.items():
         await send_to_player(player, {
             "action": "update",
             "board": session.engine.board.grid,
-            "current_player": 1 if session.current_turn_player == "player1" else 2,
-            "winner": winner
+            "current_player": current_player_side,
+            "winner": winner,
+            "player_ids": list(session.players.keys()),  # dynamic IDs
+            "current_player_id": session.current_turn_player
         })
 
     # Stop recursion if game ended

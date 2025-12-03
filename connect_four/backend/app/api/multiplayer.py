@@ -13,10 +13,7 @@ router = APIRouter(prefix="/ws", tags=["WebSocket"])
 async def websocket_endpoint(websocket: WebSocket, session_id: str, player_id: str):
     await websocket.accept()
 
-    # Create session if not exists
     session = multiplayer_manager.get_session(session_id)
-    if session is None:
-        session = multiplayer_manager.create_session(session_id)
 
     # Add human player with websocket
     session.add_player(player_id, websocket)
@@ -41,8 +38,11 @@ async def websocket_endpoint(websocket: WebSocket, session_id: str, player_id: s
                     await websocket.send_json({"error": str(e)})
                     continue
 
+                # Determine sides
+                player_ids = list(session.players.keys())  # Always two players
+                player_side = 1 if player_id == player_ids[0] else 2
+
                 # Determine player side
-                player_side = 1 if player_id == "player1" else 2
                 player_type = session.get_player_type(player_id)
 
                 # Serialise legal moves for AI
@@ -79,19 +79,28 @@ async def websocket_endpoint(websocket: WebSocket, session_id: str, player_id: s
                     print(f"Publishing GameResultEvent: {game_result_payload}")
                     rabbitmq_publisher.publish_game_result(game_result_payload)
 
+                # Determine all player IDs
+                player_ids = list(session.players.keys())  # should contain exactly 2 players
+
+                # Determine side for current player
+                player_side = 1 if player_id == player_ids[0] else 2
+
                 # Switch turn if no winner
                 if winner is None:
-                    for pid in session.players:
-                        if pid != player_id:
-                            session.current_turn_player = pid
+                    current_index = player_ids.index(session.current_turn_player)
+                    next_index = (current_index + 1) % len(player_ids)
+                    session.current_turn_player = player_ids[next_index]
 
-                # Broadcast new state ONLY to human players
+                # Broadcast new state to human players
+                current_player_side = 1 if session.current_turn_player == player_ids[0] else 2
                 for pid, player in session.players.items():
                     await send_to_player(player, {
                         "action": "update",
                         "board": session.engine.board.grid,
-                        "current_player": 1 if session.current_turn_player == "player1" else 2,
-                        "winner": winner
+                        "current_player": current_player_side,
+                        "winner": winner,
+                        "player_ids": list(session.players.keys()),  # dynamic IDs
+                        "current_player_id": session.current_turn_player
                     })
 
                 # If next player is an AI → let AI manager act

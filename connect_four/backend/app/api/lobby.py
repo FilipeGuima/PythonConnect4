@@ -1,11 +1,12 @@
 # connect_four/backend/app/api/lobby.py
 from fastapi import APIRouter
 from pydantic import BaseModel
-from connect_four.backend.app.services.multiplayer import multiplayer_manager
+from connect_four.backend.app.services.multiplayer import multiplayer_manager, send_to_player
 from connect_four.backend.app.events.rabbitmq_publisher import rabbitmq_publisher
 from connect_four.backend.app.events.dto import create_game_created_event
 from connect_four.backend.app.events.player_type import convert_player_type, InvalidPlayerType
-import uuid
+from connect_four.backend.app.services.ai_turn_manager import maybe_trigger_ai_turn
+import asyncio
 
 router = APIRouter(prefix="/lobby", tags=["Lobby"])
 
@@ -31,6 +32,8 @@ async def create_game(req: GameCreateRequest):
     session.add_player(req.player2Id, None, req.player2Type)
     session.player_types[req.player2Id] = req.player2Type
 
+    session.current_turn_player = req.player1Id
+
     try:
         player1_type = convert_player_type(req.player1Type)
         player2_type = convert_player_type(req.player2Type)
@@ -47,6 +50,22 @@ async def create_game(req: GameCreateRequest):
 
     # Publish event
     rabbitmq_publisher.publish_game_created(event_payload)
+
+    if req.player1Type.startswith("AI") and req.player2Type.startswith("AI"):
+        # Don’t block the HTTP request → let AI play asynchronously
+        asyncio.create_task(maybe_trigger_ai_turn(session))
+
+    player_ids = list(session.players.keys())
+    current_player_side = 1 if session.current_turn_player == player_ids[0] else 2
+    for pid, player in session.players.items():
+        await send_to_player(player, {
+            "action": "update",
+            "board": session.engine.board.grid,
+            "current_player": current_player_side,
+            "winner": None,
+            "player_ids": list(session.players.keys()),  # dynamic IDs
+            "current_player_id": session.current_turn_player
+        })
 
     return {
         "message": "Game created successfully",

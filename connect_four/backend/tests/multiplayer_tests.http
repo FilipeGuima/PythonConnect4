@@ -3,11 +3,11 @@ POST http://localhost:8000/lobby/create-game
 Content-Type: application/json
 
 {
-  "sessionId": "c1f3e8a4-7d6b-4f2a-9b1e-5d4a2f3c6e7f",
-  "player1Id": "player1",
-  "player2Id": "ai",
-  "player1Type": "human",
-  "player2Type": "AI_HARD"
+  "sessionId": "c1f3e8a4-7d6b-4f2a-9b1e-5d4a2f3c6e7e",
+  "player1Id": "ai1",
+  "player2Id": "ai2",
+  "player1Type": "AI_HARD",
+  "player2Type": "AI_EASY"
 }
 
 ###

@@ -13,12 +13,13 @@ const newGameBtn = document.getElementById("new-game-btn");
 // GAME STATE
 // ------------------------------
 let board = createEmptyBoard();
-let currentPlayer = 1;
+let currentPlayer = null;
 let gameOver = false;
 let playerId = null;
-let playerNum = null;
+let playerNum = null; // dynamically determined
 let sessionId = null;
 let ws = null;
+let sessionPlayerIds = []; // stores IDs in order
 
 // ------------------------------
 // HELPERS
@@ -38,19 +39,26 @@ function updatePlayerHighlight() {
     player2Card.classList.remove("active", "winner", "loser");
 
     if (!gameOver) {
-        if (currentPlayer === 1) player1Card.classList.add("active");
-        else player2Card.classList.add("active");
+        if (currentPlayer === playerNum) {
+            // your turn
+            if (playerNum === 1) player1Card.classList.add("active");
+            else player2Card.classList.add("active");
+        } else {
+            // opponent's turn
+            if (playerNum === 1) player2Card.classList.add("active");
+            else player1Card.classList.add("active");
+        }
     }
 }
 
-function applyWinnerHighlight(winner) {
+function applyWinnerHighlight(winnerNum) {
     player1Card.classList.remove("active");
     player2Card.classList.remove("active");
 
-    if (winner === 1) {
+    if (winnerNum === 1) {
         player1Card.classList.add("winner");
         player2Card.classList.add("loser");
-    } else if (winner === 2) {
+    } else if (winnerNum === 2) {
         player2Card.classList.add("winner");
         player1Card.classList.add("loser");
     }
@@ -93,6 +101,7 @@ function handleMove(column) {
     if (gameOver) return;
 
     if (currentPlayer !== playerNum) {
+        console.log("it is" + playerNum)
         return showError("It's not your turn!");
     }
 
@@ -119,26 +128,35 @@ function connectWebSocket() {
             return;
         }
 
-        if (msg.board) {
-            board = msg.board;
-            currentPlayer = msg.current_player;
-            gameOver = msg.winner !== null;
+    if (msg.board) {
+        board = msg.board;
+        gameOver = msg.winner !== null;
 
-            renderBoard();
+        if (msg.player_ids) sessionPlayerIds = msg.player_ids;
 
-            if (msg.winner === 0) {
-                statusText.textContent = "Draw! 🤝";
-                player1Card.classList.remove("active");
-                player2Card.classList.remove("active");
-            } else if (msg.winner) {
-                applyWinnerHighlight(msg.winner);
-                statusText.textContent = `Player ${msg.winner} wins! 🎉`;
-            } else {
-                statusText.textContent = `Player ${currentPlayer}'s turn`;
-            }
-
-            updatePlayerHighlight();
+    // Determine our player number
+        if (!playerNum && sessionPlayerIds.length === 2) {
+            playerNum = sessionPlayerIds[0] === playerId ? 1 : 2;
         }
+
+    // Determine current player number based on backend current_player_id
+        if (msg.current_player_id) {
+            currentPlayer = sessionPlayerIds[0] === msg.current_player_id ? 1 : 2;
+        }
+
+        renderBoard();
+        updatePlayerHighlight();
+
+        if (msg.winner === 0) {
+            statusText.textContent = "Draw! 🤝";
+        } else if (msg.winner) {
+            applyWinnerHighlight(msg.winner);
+            statusText.textContent = `Player ${msg.winner} wins! 🎉`;
+        } else {
+            statusText.textContent = `Player ${currentPlayer}'s turn`;
+        }
+    }
+
     };
 
     ws.onclose = () => console.log("WebSocket disconnected");
@@ -152,12 +170,12 @@ function autoConnectFromURL() {
     const urlParams = new URLSearchParams(window.location.search);
     sessionId = urlParams.get("sessionId");
     playerId = urlParams.get("playerId");
-    playerNum = playerId === "player1" ? 1 : 2;
 
     if (sessionId && playerId) {
         board = createEmptyBoard();
-        currentPlayer = 1;
         gameOver = false;
+        playerNum = null; // will be set dynamically
+        sessionPlayerIds = [];
         renderBoard();
         updatePlayerHighlight();
         connectWebSocket();
@@ -167,24 +185,18 @@ function autoConnectFromURL() {
 }
 
 // ------------------------------
-// NEW GAME BUTTON (optional for local testing)
+// NEW GAME BUTTON
 // ------------------------------
 newGameBtn.addEventListener("click", () => {
     const randomSession = `session_${Math.floor(Math.random() * 10000)}`;
-    const randomPlayer = prompt("Enter your player ID (player1/player2):");
-    if (!["player1", "player2"].includes(randomPlayer)) return showError("Invalid player ID!");
-
     sessionId = randomSession;
-    playerId = randomPlayer;
-    playerNum = playerId === "player1" ? 1 : 2;
+    playerId = prompt("Enter your player ID:");
+    if (!playerId) return showError("Invalid player ID!");
 
     board = createEmptyBoard();
-    currentPlayer = 1;
     gameOver = false;
-
-    player1Card.classList.remove("winner", "loser");
-    player2Card.classList.remove("winner", "loser");
-
+    playerNum = null;
+    sessionPlayerIds = [];
     renderBoard();
     updatePlayerHighlight();
     connectWebSocket();

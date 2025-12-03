@@ -21,9 +21,15 @@ class GameSession:
         self.current_turn_player: str = None
 
     def add_player(self, player_id: str, websocket: WebSocket, player_type: str = "HUMAN"):
-        self.players[player_id] = Player(player_id, websocket, player_type)
-        if self.current_turn_player is None:
-            self.current_turn_player = player_id
+        if player_id in self.players:
+            # Update websocket only, don’t touch player_type or current_turn_player
+            self.players[player_id].websocket = websocket
+            self.players[player_id].player_type = player_type
+        else:
+            self.players[player_id] = Player(player_id, websocket, player_type)
+            # Only set turn if not already set
+            if self.current_turn_player is None:
+                self.current_turn_player = player_id
 
     def remove_player(self, player_id: str):
         if player_id in self.players:
@@ -67,57 +73,3 @@ async def send_to_player(player, message: dict):
     """Send a message only if the player is human (has a websocket)."""
     if getattr(player, "websocket", None) is not None:
         await player.websocket.send_json(message)
-
-
-# -------------------------------
-# WebSocket endpoint
-# -------------------------------
-@router.websocket("/connect4/{session_id}/{player_id}")
-async def websocket_endpoint(websocket: WebSocket, session_id: str, player_id: str):
-    await websocket.accept()
-
-    # Create session if it doesn't exist
-    session = multiplayer_manager.get_session(session_id)
-    if session is None:
-        session = multiplayer_manager.create_session(session_id)
-
-    # Add player to session
-    session.add_player(player_id, websocket)
-
-    try:
-        while True:
-            data = await websocket.receive_json()
-            # Only allow move if it's this player's turn
-            if player_id != session.current_turn_player:
-                await websocket.send_json({"error": "Not your turn"})
-                continue
-
-            column = data.get("column")
-            try:
-                row = session.engine.make_move(column)
-            except ValueError as e:
-                await websocket.send_json({"error": str(e)})
-                continue
-
-            # Switch turn
-            players_ids = list(session.players.keys())
-            next_index = (players_ids.index(player_id) + 1) % len(players_ids)
-            session.current_turn_player = players_ids[next_index]
-
-            # Prepare state to broadcast
-            state = {
-                "board": session.engine.board.grid,
-                "current_player": session.engine.current_player,
-                "winner": session.engine.winner,
-                "last_move": {"player": player_id, "row": row, "column": column}
-            }
-
-            # Broadcast to all players
-            for p in session.players.values():
-                await p.websocket.send_json(state)
-
-    except WebSocketDisconnect:
-        session.remove_player(player_id)
-        # Notify remaining players
-        for p in session.players.values():
-            await p.websocket.send_json({"info": f"Player {player_id} disconnected"})
