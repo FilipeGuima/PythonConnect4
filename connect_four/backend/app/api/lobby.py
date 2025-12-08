@@ -8,7 +8,7 @@ from connect_four.backend.app.events.player_type import convert_player_type, Inv
 from connect_four.backend.app.services.ai_turn_manager import maybe_trigger_ai_turn
 import asyncio
 
-router = APIRouter(prefix="/lobby", tags=["Lobby"])
+router = APIRouter(prefix="/game", tags=["game"])
 
 
 class GameCreateRequest(BaseModel):
@@ -19,7 +19,7 @@ class GameCreateRequest(BaseModel):
     player2Type: str
 
 
-@router.post("/create-game")
+@router.post("/create")
 async def create_game(req: GameCreateRequest):
     # Create session
     session = multiplayer_manager.get_session(req.sessionId)
@@ -33,6 +33,9 @@ async def create_game(req: GameCreateRequest):
     session.player_types[req.player2Id] = req.player2Type
 
     session.current_turn_player = req.player1Id
+
+    print("session created: ",req.sessionId)
+    print("session saved: ",session.session_id)
 
     try:
         player1_type = convert_player_type(req.player1Type)

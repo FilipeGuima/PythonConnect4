@@ -10,10 +10,6 @@ h1 {
     margin-bottom: 10px;
 }
 
-#game-info {
-    margin-bottom: 20px;
-}
-
 /* ------------------------- */
 /* STYLED BUTTON */
 /* ------------------------- */
@@ -179,4 +175,12 @@ h1 {
 .player-card.loser {
     border-color: #d9534f !important;
     box-shadow: 0 8px 18px rgba(217,83,79,0.2);
+}
+
+#winner-message {
+    margin-top: 20px;
+    font-size: 1.4rem;
+    font-weight: bold;
+    text-align: center;
+    color: #2c7;
 }

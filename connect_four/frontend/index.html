@@ -8,13 +8,8 @@
 <body>
 <h1>Connect Four</h1>
 
-<div id="game-info">
-    <button id="new-game-btn" class="btn">Start New Game</button>
-    <span id="status-text">Click "Start New Game" to begin.</span>
-</div>
-
 <div id="players">
-    <div id="player1" class="player-card">
+    <div id="player1" class="player-card active">
         <div class="color-circle red"></div>
         <span>Player 1 (Red)</span>
     </div>
@@ -30,6 +25,9 @@
 </div>
 
 <div id="error-message"></div>
+
+<div id="winner-message" style="display:none;"></div>
+
 
 
 <script src="js/main.js"></script>
