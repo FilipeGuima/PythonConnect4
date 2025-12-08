@@ -9,4 +9,4 @@ httpx
 pytest
 
 #rabbitmq
-pika==1.3.2
+pika
