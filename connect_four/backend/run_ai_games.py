@@ -3,6 +3,8 @@ import asyncio
 import uuid
 from aiohttp import ClientSession, ClientError
 
+# python run_ai_games.py -n 20 -p1 AI_MEDIUM -p2 AI_HARD -c 10
+
 API_URL = "http://localhost:8000/game/create"
 DIFFICULTIES = ["AI_EASY", "AI_MEDIUM", "AI_HARD"]
 
