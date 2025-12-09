@@ -115,10 +115,16 @@ class RabbitMQPublisher:
             "be.kdg.banditgames.common.events.GameResultEvent"
         )
 
+    def publish_achievement_unlocked(self, payload: dict):
+        self.safe_publish(
+            "connect4.achievement.unlocked.event",
+            payload,
+            "be.kdg.banditgames.common.events.AchievementUnlockedEvent"
+        )
+
     def close(self):
         if self.connection and self.connection.is_open:
             self.connection.close()
-
 
 # Global instance
 rabbitmq_publisher = RabbitMQPublisher()

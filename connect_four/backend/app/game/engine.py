@@ -14,11 +14,17 @@ class ConnectFourEngine:
         row = self.board.drop_piece(col, self.current_player)
         self.move_count += 1
 
-        if self._check_win(row, col, self.current_player):
-            self.winner = self.current_player
+        win, win_type = self._check_win(row, col, self.current_player)
+
+        if win:
+            # Store richer winner info
+            self.winner = {
+                "player": self.current_player,
+                "win_type": win_type
+            }
 
         elif self.move_count == self.board.ROWS * self.board.COLS:
-            self.winner = 0  # draw
+            self.winner = {"player": 0, "win_type": None}  # draw
 
         else:
             self.current_player = 3 - self.current_player  # switch 1 ↔ 2
@@ -32,13 +38,16 @@ class ConnectFourEngine:
         """Return a list of column indices where a move can still be made."""
         return [c for c in range(len(self.board.grid[0])) if self.board.grid[0][c] == 0]
 
-    def _check_win(self, row: int, col: int, player: int) -> bool:
-        return (
-            self._check_dir(row, col, player, 0, 1) or   # horizontal
-            self._check_dir(row, col, player, 1, 0) or   # vertical
-            self._check_dir(row, col, player, 1, 1) or   # diag down-right
-            self._check_dir(row, col, player, 1, -1)     # diag down-left
-        )
+    def _check_win(self, row: int, col: int, player: int):
+        if self._check_dir(row, col, player, 0, 1):  # horizontal
+            return True, "HORIZONTAL"
+        if self._check_dir(row, col, player, 1, 0):  # vertical
+            return True, "VERTICAL"
+        if self._check_dir(row, col, player, 1, 1):  # diag down-right
+            return True, "DIAGONAL"
+        if self._check_dir(row, col, player, 1, -1):  # diag down-left
+            return True, "DIAGONAL"
+        return False, None
 
     def _check_dir(self, row, col, player, d_row, d_col):
         """ Count same-color pieces in both directions. """
