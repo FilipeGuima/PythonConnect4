@@ -93,7 +93,6 @@ async def websocket_endpoint(websocket: WebSocket, session_id: str, player_id: s
                     async def _try_unlock_and_notify(player_id_arg, achievement_id_arg):
                         print(f"[ACH] Checking unlock for player={player_id_arg} ach={achievement_id_arg}")
                         result = achievement_service.unlock(
-                            session=session,
                             player_id=player_id_arg,
                             achievement_id=achievement_id_arg
                         )

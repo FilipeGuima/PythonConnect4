@@ -20,26 +20,25 @@ class AchievementService:
         disc_count = sum(cell != 0 for row in session.engine.board.grid for cell in row)
 
         # First Connect – always true for now (no historic tracking)
-        self.unlock(session, winner_id, self.FIRST_CONNECT)
+        self.unlock( winner_id, self.FIRST_CONNECT)
 
         if win_type == "vertical":
-            self.unlock(session, winner_id, self.VERTICAL_MASTER)
+            self.unlock( winner_id, self.VERTICAL_MASTER)
 
         if win_type == "horizontal":
-            self.unlock(session, winner_id, self.HORIZONTAL_HERO)
+            self.unlock( winner_id, self.HORIZONTAL_HERO)
 
         if win_type == "diagonal":
-            self.unlock(session, winner_id, self.DIAGONAL_GENIUS)
+            self.unlock( winner_id, self.DIAGONAL_GENIUS)
 
         if move_count < 10:
-            self.unlock(session, winner_id, self.SPEEDSTER)
+            self.unlock( winner_id, self.SPEEDSTER)
 
         if disc_count >= 38:
-            self.unlock(session, winner_id, self.LATE_GAME_LEGEND)
+            self.unlock( winner_id, self.LATE_GAME_LEGEND)
 
-    def unlock(self, session, player_id, achievement_id):
+    def unlock(self, player_id, achievement_id):
         payload = {
-            "sessionId": session.session_id,
             "playerId": player_id,
             "achievementId": achievement_id
         }
