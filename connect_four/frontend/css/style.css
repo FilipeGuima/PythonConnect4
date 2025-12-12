@@ -184,3 +184,43 @@ h1 {
     text-align: center;
     color: #2c7;
 }
+
+/* Winner message container */
+#winner-message {
+    margin-top: 20px;
+    font-size: 1.4rem;
+    font-weight: bold;
+    text-align: center;
+}
+
+/* Container that wraps the button */
+#winner-actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 15px;
+}
+
+/* The return button */
+#return-btn {
+    padding: 12px 22px;
+    background: #0044cc;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.15s ease;
+}
+
+/* Hover effect */
+#return-btn:hover {
+    background: #0033a1;
+    transform: translateY(-1px);
+}
+
+/* Pressed effect */
+#return-btn:active {
+    background: #002b82;
+    transform: translateY(1px);
+}
+

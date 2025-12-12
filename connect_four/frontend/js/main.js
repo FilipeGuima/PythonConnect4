@@ -6,6 +6,8 @@ const boardDiv = document.getElementById("board");
 const errorBox = document.getElementById("error-message");
 const player1Card = document.getElementById("player1");
 const player2Card = document.getElementById("player2");
+const returnBtn = document.getElementById("return-btn");
+
 
 
 // ------------------------------
@@ -57,7 +59,7 @@ function applyWinnerHighlight(winnerNum) {
     if (winnerNum === 1) {
         player1Card.classList.add("winner");
         player2Card.classList.add("loser");
-    } else if (winnerNum === 2) {
+    } else {
         player2Card.classList.add("winner");
         player1Card.classList.add("loser");
     }
@@ -65,8 +67,16 @@ function applyWinnerHighlight(winnerNum) {
 
 function showWinnerMessage(winnerNum) {
     const msgBox = document.getElementById("winner-message");
+    console.log(winnerNum)
     msgBox.style.display = "block";
     msgBox.textContent = `Player ${winnerNum} wins!`;
+
+    const actionsBox = document.getElementById("winner-actions");
+    actionsBox.style.display = "flex";
+
+    document.getElementById("return-button").onclick = () => {
+        window.location.href = "http://localhost:5173"; // your Vite dev server
+    };
 }
 
 // ------------------------------
@@ -178,6 +188,8 @@ ws.onmessage = (event) => {
 
             applyWinnerHighlight(winnerNum);
             showWinnerMessage(winnerNum);
+            returnBtn.style.display = "block";
+
         } else {
             updatePlayerHighlight();
         }
@@ -209,6 +221,10 @@ function autoConnectFromURL() {
         showError("Missing sessionId or playerId in URL");
     }
 }
+
+returnBtn.onclick = () => {
+    window.location.href = "http://localhost:5173/";
+};
 
 // ------------------------------
 // INITIALIZE

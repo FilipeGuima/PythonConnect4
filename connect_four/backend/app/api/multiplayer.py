@@ -150,6 +150,8 @@ async def websocket_endpoint(websocket: WebSocket, session_id: str, player_id: s
                     print(f"Publishing GameResultEvent: {game_result_payload}")
                     rabbitmq_publisher.publish_game_result(game_result_payload)
 
+
+
                 # Switch turn if no winner
                 if winner_val is None:
                     current_index = player_ids.index(session.current_turn_player)

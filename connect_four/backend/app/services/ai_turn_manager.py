@@ -68,6 +68,10 @@ async def maybe_trigger_ai_turn(session):
 
     # Evaluate board
     winner = session.engine.winner
+    winner_val = None
+
+    if isinstance(winner, dict):
+        winner_val = winner.get("player")
 
     # --- NEW SECTION: publish GameResultEvent if game ended ---
     if winner is not None or len(session.engine.get_legal_moves()) == 0:
@@ -100,7 +104,7 @@ async def maybe_trigger_ai_turn(session):
             "action": "update",
             "board": session.engine.board.grid,
             "current_player": current_player_side,
-            "winner": winner,
+            "winner": winner_val,
             "player_ids": list(session.players.keys()),  # dynamic IDs
             "current_player_id": session.current_turn_player
         })
