@@ -73,12 +73,12 @@ async def maybe_trigger_ai_turn(session):
     if isinstance(winner, dict):
         winner_val = winner.get("player")
 
-    # --- NEW SECTION: publish GameResultEvent if game ended ---
+    # --- publish GameResultEvent if game ended ---
     if winner is not None or len(session.engine.get_legal_moves()) == 0:
         if winner is None:
             game_result = "DRAW"
         else:
-            game_result = "A" if winner == 1 else "B"
+            game_result = "A" if winner_val == 1 else "B"
 
         game_result_payload = create_game_result_event(
             session_id=session.session_id,

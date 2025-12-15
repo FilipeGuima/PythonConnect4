@@ -4,6 +4,7 @@ Content-Type: application/json
 
 {
   "sessionId": "c1f3e8a4-7d6b-4f2a-9b1e-5d4a2f3c6e7e",
+  "gameId" : "f2b3aaf4-6db0-4a94-9d82-123456789abc",
   "player1Id": "player1",
   "player2Id": "player2",
   "player1Type": "HUMAN",

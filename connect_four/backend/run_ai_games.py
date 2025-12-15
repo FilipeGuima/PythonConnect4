@@ -11,6 +11,7 @@ DIFFICULTIES = ["AI_EASY", "AI_MEDIUM", "AI_HARD"]
 async def create_game(session: ClientSession, session_id: str, player1_type: str, player2_type: str):
     payload = {
         "sessionId": session_id,
+        "gameId" : "f2b3aaf4-6db0-4a94-9d82-123456789abc",
         "player1Id": "ai1",
         "player2Id": "ai2",
         "player1Type": player1_type,
