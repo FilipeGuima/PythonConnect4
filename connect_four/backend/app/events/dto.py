@@ -5,7 +5,7 @@ def create_game_created_event(session_id: str, game_id: str, player1_type: str, 
     return {
         "sessionId": session_id,
         "gameId": game_id,
-        "player1": player1_type,   # must match Java PlayerType enum: HUMAN, AI
+        "player1": player1_type,
         "player2": player2_type
     }
 
