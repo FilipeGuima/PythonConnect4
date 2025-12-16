@@ -19,10 +19,11 @@ async def request_ai_move(ai_request: dict) -> dict:
             return response.json()
 
     except Exception as e:
+        print(e)
         # Fallback to MCTS if ML fails
-        if ai_type == "AI_ML":
-            async with httpx.AsyncClient(timeout=timeout) as client:
-                response = await client.post(AI_SERVICE_URL, json=ai_request)
-                response.raise_for_status()
-                return response.json()
-        raise
+        # if ai_type == "AI_ML":
+        #     async with httpx.AsyncClient(timeout=timeout) as client:
+        #         response = await client.post(AI_SERVICE_URL, json=ai_request)
+        #         response.raise_for_status()
+        #         return response.json()
+        # raise
