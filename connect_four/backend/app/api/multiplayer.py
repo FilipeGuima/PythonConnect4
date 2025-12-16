@@ -171,6 +171,24 @@ async def websocket_endpoint(websocket: WebSocket, session_id: str, player_id: s
                         "current_player_id": session.current_turn_player
                     })
 
+                # for dynamic difficulty adjustment
+                if session.dynamic_difficulty:
+                    real_player_exists = None
+                    ai_player_id = None
+                    ai_difficulty = None
+                    for key, value in session.players.items():
+                        if value.player_type == "HUMAN":
+                            real_player_exists = True
+                        if value.player_type == "AI_HARD" or value.player_type == "AI_MEDIUM":
+                            ai_player_id = key
+                            ai_difficulty = value.player_type
+
+                    if real_player_exists and ai_difficulty is not None:
+                        if ai_difficulty == "AI_HARD" and session.engine.get_move_count() > 18:
+                            session.players[ai_player_id].player_type = "AI_MEDIUM"
+                        if ai_difficulty == "AI_MEDIUM" and session.engine.get_move_count() > 24:
+                            session.players[ai_player_id].player_type = "AI_EASY"
+
                 # If next player is an AI → let AI manager act
                 await maybe_trigger_ai_turn(session)
 

@@ -6,6 +6,7 @@ from fastapi.staticfiles import StaticFiles
 from connect_four.backend.app.api.games import router as games_router
 from connect_four.backend.app.api import multiplayer
 from connect_four.backend.app.api import lobby
+from connect_four.backend.app.api import difficulty
 
 
 
@@ -13,8 +14,6 @@ app = FastAPI()
 
 # CORS for local React frontend
 origins = [
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
     "*",  # allow everything during development
 ]
 
@@ -29,6 +28,7 @@ app.add_middleware(
 # Include REST API routes
 app.include_router(games_router)
 app.include_router(lobby.router)
+app.include_router(difficulty.router)
 
 # Include WebSocket/multiplayer routes
 app.include_router(multiplayer.router)

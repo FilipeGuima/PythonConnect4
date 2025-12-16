@@ -38,7 +38,7 @@ async def maybe_trigger_ai_turn(session):
 
     # Request AI move
     ai_response = await request_ai_move(ai_request)
-    ai_move = int(ai_response["recommendedMove"])  # TODO: change in Java
+    ai_move = int(ai_response["recommendedMove"])
 
     # Apply AI move
     session.engine.make_move(ai_move)
