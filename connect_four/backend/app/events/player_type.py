@@ -27,7 +27,9 @@ def convert_player_type(raw: str) -> str:
 
         "hard": "AI_HARD",
         "ai_hard": "AI_HARD",
-        "ai-hard": "AI_HARD"
+        "ai-hard": "AI_HARD",
+
+        "AI_ML": "AI_ML"
     }
 
     if normalized not in mapping:
