@@ -224,3 +224,31 @@ h1 {
     transform: translateY(1px);
 }
 
+#dynamic-difficulty-container {
+    margin: 20px 0;
+    text-align: center;
+}
+
+#dynamic-difficulty-btn {
+    background-color: #f0f0f0;
+    border: 2px solid #555;
+    color: #333;
+    padding: 10px 20px;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+#dynamic-difficulty-btn:hover {
+    background-color: #555;
+    color: #fff;
+    transform: scale(1.05);
+}
+
+#dynamic-difficulty-btn.active {
+    background-color: #28a745;
+    color: white;
+    border-color: #28a745;
+}

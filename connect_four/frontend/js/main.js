@@ -173,6 +173,10 @@ ws.onmessage = (event) => {
         if (winner !== null) {
             gameOver = true;
 
+            if (dynamicDifficultyBtn) {
+                dynamicDifficultyBtn.style.display = "none";
+            }
+
             if (winner === 0) {
                 // draw
                 const msgBox = document.getElementById("winner-message");
@@ -225,6 +229,33 @@ function autoConnectFromURL() {
 returnBtn.onclick = () => {
     window.location.href = "http://localhost:5173/";
 };
+
+const dynamicDifficultyBtn = document.getElementById("dynamic-difficulty-btn");
+
+dynamicDifficultyBtn.addEventListener("click", async () => {
+    if (!sessionId) return showError("Missing sessionId!");
+
+    try {
+        const response = await fetch(`http://localhost:8000/api/sessions/${sessionId}/toggle_dynamic_difficulty`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+        });
+
+        const data = await response.json();
+
+        if (data.dynamic_difficulty) {
+            dynamicDifficultyBtn.textContent = "Dynamic Difficulty: ON";
+            dynamicDifficultyBtn.classList.add("active");
+        } else {
+            dynamicDifficultyBtn.textContent = "Dynamic Difficulty: OFF";
+            dynamicDifficultyBtn.classList.remove("active");
+        }
+    } catch (err) {
+        showError("Failed to toggle dynamic difficulty");
+        console.error(err);
+    }
+});
+
 
 // ------------------------------
 // INITIALIZE
