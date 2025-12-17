@@ -1,6 +1,6 @@
 import httpx
 
-AI_SERVICE_URL = "http://localhost:8080/api/gameplay/ai-move"
+AI_SERVICE_URL = "http://localhost:8083/api/gameplay/ai-move"
 
 async def request_ai_move(ai_request: dict) -> dict:
     timeout = httpx.Timeout(30.0, connect=10.0)  # 30s read timeout, 10s connect timeout

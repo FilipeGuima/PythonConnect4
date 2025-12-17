@@ -13,7 +13,6 @@ router = APIRouter(prefix="/game", tags=["game"])
 
 class GameCreateRequest(BaseModel):
     sessionId: str
-    gameId : str
     player1Id: str | None = None
     player2Id: str | None = None
     player1Type: str  # "human" or "AI"
@@ -48,7 +47,7 @@ async def create_game(req: GameCreateRequest):
     # Create event payload for RabbitMQ
     event_payload = create_game_created_event(
         session_id=req.sessionId,
-        game_id=req.gameId,
+        game_name="Connect Four",
         player1_type=player1_type,
         player2_type=player2_type
     )
