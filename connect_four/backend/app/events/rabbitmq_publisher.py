@@ -4,9 +4,17 @@ import time
 
 
 class RabbitMQPublisher:
-    EXCHANGE = "connect4.events"
+    CONNECT4_EXCHANGE = "connect4.events"
+    PLATFORM_EXCHANGE = "platform.events"
 
-    def __init__(self, host="localhost", port=5672, username="user", password="password", max_retries=5):
+    def __init__(
+        self,
+        host="localhost",
+        port=5672,
+        username="user",
+        password="password",
+        max_retries=5
+    ):
         self.host = host
         self.port = port
         self.username = username
@@ -21,7 +29,6 @@ class RabbitMQPublisher:
     #  Connection Handling
     # --------------------------
     def connect(self):
-        """Establish a fresh connection + channel."""
         credentials = pika.PlainCredentials(self.username, self.password)
 
         for attempt in range(1, self.max_retries + 1):
@@ -31,21 +38,28 @@ class RabbitMQPublisher:
                         host=self.host,
                         port=self.port,
                         credentials=credentials,
-                        heartbeat=30,          # keep connection alive
+                        heartbeat=30,
                         blocked_connection_timeout=5
                     )
                 )
                 self.channel = self.connection.channel()
 
-                # Declare exchange
+                # Declare BOTH exchanges (idempotent operation)
                 self.channel.exchange_declare(
-                    exchange=self.EXCHANGE,
-                    exchange_type='topic',
+                    exchange=self.CONNECT4_EXCHANGE,
+                    exchange_type="topic",
+                    durable=True
+                )
+
+                self.channel.exchange_declare(
+                    exchange=self.PLATFORM_EXCHANGE,
+                    exchange_type="topic",
                     durable=True
                 )
 
                 print("RabbitMQ: connection established")
                 return
+
             except Exception as e:
                 print(f"[RabbitMQ] Connection attempt {attempt} failed: {e}")
                 time.sleep(2)
@@ -53,7 +67,6 @@ class RabbitMQPublisher:
         raise RuntimeError("Could not connect to RabbitMQ after multiple attempts")
 
     def ensure_connection(self):
-        """Reconnect automatically if connection or channel is closed."""
         if not self.connection or self.connection.is_closed:
             print("RabbitMQ connection lost → reconnecting...")
             self.connect()
@@ -63,22 +76,27 @@ class RabbitMQPublisher:
             self.connect()
 
     # --------------------------
-    #  Publish helpers
+    #  Generic Publish Helper
     # --------------------------
-    def safe_publish(self, routing_key: str, payload: dict, event_type: str):
-        """Publish with auto-reconnect and retry logic."""
+    def safe_publish(
+        self,
+        exchange: str,
+        routing_key: str,
+        payload: dict,
+        event_type: str
+    ):
         body = json.dumps(payload)
 
         properties = pika.BasicProperties(
-            content_type='application/json',
-            headers={'__TypeId__': event_type}
+            content_type="application/json",
+            headers={"__TypeId__": event_type}
         )
 
         for attempt in range(1, self.max_retries + 1):
             try:
                 self.ensure_connection()
                 self.channel.basic_publish(
-                    exchange=self.EXCHANGE,
+                    exchange=exchange,
                     routing_key=routing_key,
                     body=body,
                     properties=properties
@@ -92,39 +110,50 @@ class RabbitMQPublisher:
         raise RuntimeError("Failed to publish after retries")
 
     # --------------------------
-    #  Event publishers
+    #  Connect4 Domain Events
     # --------------------------
     def publish_game_created(self, payload: dict):
         self.safe_publish(
-            "connect4.game.created.event",
-            payload,
-            "be.kdg.banditgames.common.events.connect4.Connect4GameCreatedEvent"
+            exchange=self.CONNECT4_EXCHANGE,
+            routing_key="connect4.game.created.event",
+            payload=payload,
+            event_type="be.kdg.banditgames.common.events.connect4.Connect4GameCreatedEvent"
         )
 
     def publish_move_made(self, payload: dict):
         self.safe_publish(
-            "connect4.move.made.event",
-            payload,
-            "be.kdg.banditgames.common.events.connect4.Connect4MoveMadeEvent"
+            exchange=self.CONNECT4_EXCHANGE,
+            routing_key="connect4.move.made.event",
+            payload=payload,
+            event_type="be.kdg.banditgames.common.events.connect4.Connect4MoveMadeEvent"
         )
 
     def publish_game_result(self, payload: dict):
         self.safe_publish(
-            "connect4.game.result.event",
-            payload,
-            "be.kdg.banditgames.common.events.connect4.Connect4GameResultEvent"
+            exchange=self.CONNECT4_EXCHANGE,
+            routing_key="connect4.game.result.event",
+            payload=payload,
+            event_type="be.kdg.banditgames.common.events.connect4.Connect4GameResultEvent"
         )
 
+    # --------------------------
+    #  Platform Events
+    # --------------------------
     def publish_achievement_unlocked(self, payload: dict):
         self.safe_publish(
-            "connect4.achievement.event",
-            payload,
-            "be.kdg.banditgames.common.events.connect4.Connect4AchievementEvent"
+            exchange=self.PLATFORM_EXCHANGE,
+            routing_key="achievement.unlocked.connect4",
+            payload=payload,
+            event_type="be.kdg.banditgames.common.events.generic.GenericAchievementEvent"
         )
 
+    # --------------------------
+    #  Shutdown
+    # --------------------------
     def close(self):
         if self.connection and self.connection.is_open:
             self.connection.close()
+
 
 # Global instance
 rabbitmq_publisher = RabbitMQPublisher()

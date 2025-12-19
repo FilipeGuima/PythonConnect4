@@ -12,19 +12,6 @@ from connect_four.backend.app.api import difficulty
 
 app = FastAPI()
 
-# CORS for local React frontend
-origins = [
-    "*",  # allow everything during development
-]
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=origins,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
 # Include REST API routes
 app.include_router(games_router)
 app.include_router(lobby.router)
