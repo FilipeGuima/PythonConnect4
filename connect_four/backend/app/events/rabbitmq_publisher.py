@@ -98,28 +98,28 @@ class RabbitMQPublisher:
         self.safe_publish(
             "connect4.game.created.event",
             payload,
-            "be.kdg.banditgames.common.events.connect4.GameCreatedEvent"
+            "be.kdg.banditgames.common.events.connect4.Connect4GameCreatedEvent"
         )
 
     def publish_move_made(self, payload: dict):
         self.safe_publish(
             "connect4.move.made.event",
             payload,
-            "be.kdg.banditgames.common.events.connect4.MoveMadeEvent"
+            "be.kdg.banditgames.common.events.connect4.Connect4MoveMadeEvent"
         )
 
     def publish_game_result(self, payload: dict):
         self.safe_publish(
             "connect4.game.result.event",
             payload,
-            "be.kdg.banditgames.common.events.connect4.GameResultEvent"
+            "be.kdg.banditgames.common.events.connect4.Connect4GameResultEvent"
         )
 
     def publish_achievement_unlocked(self, payload: dict):
         self.safe_publish(
             "connect4.achievement.event",
             payload,
-            "be.kdg.banditgames.common.events.connect4.AchievementEvent"
+            "be.kdg.banditgames.common.events.connect4.Connect4AchievementEvent"
         )
 
     def close(self):

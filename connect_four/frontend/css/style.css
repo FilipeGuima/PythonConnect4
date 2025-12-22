@@ -63,6 +63,61 @@ h1 {
     box-shadow: 0 8px 18px rgba(0,123,255,0.12);
 }
 
+/* Win probability toggle section */
+#win-prob-section {
+    text-align: center;
+    margin-top: 20px;
+    margin-bottom: 15px;
+}
+
+#win-prob-toggle-btn {
+    background: linear-gradient(180deg, #6c757d, #5a6268);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    font-size: 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.2s ease;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+#win-prob-toggle-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+}
+
+#win-prob-toggle-btn.active {
+    background: linear-gradient(180deg, #28a745, #218838);
+}
+
+#win-prob-display {
+    margin-top: 12px;
+    padding: 15px 25px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    display: inline-block;
+}
+
+#win-prob-value {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #555;
+}
+
+#win-prob-value.high {
+    color: #28a745;
+}
+
+#win-prob-value.low {
+    color: #d9534f;
+}
+
+#win-prob-value.neutral {
+    color: #555;
+}
+
 .color-circle {
     width: 30px;
     height: 30px;

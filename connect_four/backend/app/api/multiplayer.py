@@ -1,9 +1,11 @@
+import asyncio
 from fastapi import WebSocket, WebSocketDisconnect, APIRouter
 
 from connect_four.backend.app.events.dto import create_move_made_event, create_game_result_event
 from connect_four.backend.app.services.multiplayer import multiplayer_manager, send_to_player
 from connect_four.backend.app.events.rabbitmq_publisher import rabbitmq_publisher
 from connect_four.backend.app.services.ai_turn_manager import maybe_trigger_ai_turn
+from connect_four.backend.app.services.ai_service import query_shadow_ai
 from connect_four.backend.app.services.achievement_service import achievement_service
 
 router = APIRouter(prefix="/ws", tags=["WebSocket"])
@@ -15,8 +17,20 @@ async def websocket_endpoint(websocket: WebSocket, session_id: str, player_id: s
 
     session = multiplayer_manager.get_session(session_id)
 
-    # Add human player with websocket
+    print(f"[WS_CONNECT] player_id={player_id}, session_id={session_id}")
+    print(f"[WS_CONNECT] All known sessions: {list(multiplayer_manager.sessions.keys())}")
+    print(f"[WS_CONNECT] Existing session found: {session is not None}")
+
+    if session is None:
+        session = multiplayer_manager.create_session(session_id)
+        print(f"[WS_CONNECT] Created NEW session (no existing session found)")
+    else:
+        print(f"[WS_CONNECT] Using existing session with players: {[(pid, p.player_type) for pid, p in session.players.items()]}")
+        print(f"[WS_CONNECT] Session player_types dict: {session.player_types}")
+
     session.add_player(player_id, websocket)
+    print(f"[WS_CONNECT] After add_player, all players: {[(pid, p.player_type) for pid, p in session.players.items()]}")
+    print(f"[WS_CONNECT] current_turn_player: {session.current_turn_player}")
 
     try:
         while True:
@@ -31,6 +45,12 @@ async def websocket_endpoint(websocket: WebSocket, session_id: str, player_id: s
                     await websocket.send_json({"error": "Not your turn"})
                     continue
 
+                # Capture board state BEFORE the move for shadow AI query
+                # This shows "what would the other AI have done in this same position?"
+                board_before_move = session.engine.board.serialise()
+                legal_moves_before = ",".join(str(c) for c in session.engine.get_legal_moves())
+                move_count_before = session.engine.get_move_count()
+
                 # Make move in engine
                 try:
                     row = session.engine.make_move(column)
@@ -43,21 +63,71 @@ async def websocket_endpoint(websocket: WebSocket, session_id: str, player_id: s
                 player_side = 1 if player_id == player_ids[0] else 2
                 player_type = session.get_player_type(player_id)
 
-                # Serialise legal moves for AI
+                # Serialise board state AFTER the move (for storage/display)
                 serialised_board = session.engine.board.serialise()
                 serialised_legal_moves = ",".join(str(c) for c in session.engine.get_legal_moves())
+                move_count = session.engine.get_move_count()
 
-                # RabbitMQ event publishing
-                move_event_payload = create_move_made_event(
-                    session_id=session.session_id,
-                    player_type=player_type,
-                    player_side=player_side,
-                    move_number=session.engine.get_move_count(),
-                    serialised_board=serialised_board,
-                    serialised_legal_moves=serialised_legal_moves
-                )
-                print(f"Publishing MoveMadeEvent: {move_event_payload}")
-                rabbitmq_publisher.publish_move_made(move_event_payload)
+                # Capture values for the background task (to avoid closure issues)
+                _session_id = session.session_id
+                _player_type = player_type
+                _player_side = player_side
+                _move_count = move_count
+                # Use board BEFORE move for shadow AI query
+                _board_before = board_before_move
+                _legal_moves_before = legal_moves_before
+                _serialised_board = serialised_board
+                _serialised_legal_moves = serialised_legal_moves
+                _column = column
+
+                # Query shadow AI asynchronously (non-blocking) to avoid UI delay
+                # Shadow AI uses board BEFORE move to answer "what would AI have done here?"
+                async def publish_move_with_shadow_ai(
+                    sess_id, p_type, p_side, m_count,
+                    board_before, legal_before,  # For shadow AI query
+                    board_after, legal_after,     # For event storage
+                    actual_col
+                ):
+                    try:
+                        # Query shadow AI with board state BEFORE the move
+                        shadow_ai_data = await query_shadow_ai(
+                            session_id=sess_id,
+                            board_state=board_before,
+                            legal_moves=legal_before,
+                            move_number=m_count,
+                            current_player_type=p_type
+                        )
+                        print(f"[SHADOW_AI] Analysis result: {shadow_ai_data}")
+                    except Exception as e:
+                        print(f"[SHADOW_AI] Error querying shadow AI: {e}")
+                        shadow_ai_data = {}
+
+                    # RabbitMQ event stores board state AFTER the move (for replay)
+                    move_event_payload = create_move_made_event(
+                        session_id=sess_id,
+                        player_type=p_type,
+                        player_side=p_side,
+                        move_number=m_count,
+                        serialised_board=board_after,
+                        serialised_legal_moves=legal_after,
+                        actual_move=actual_col,
+                        ai_hard_recommended_move=shadow_ai_data.get("aiHardRecommendedMove"),
+                        ai_hard_confidence=shadow_ai_data.get("aiHardConfidence"),
+                        ai_hard_win_probability=shadow_ai_data.get("aiHardWinProbability"),
+                        ai_ml_recommended_move=shadow_ai_data.get("aiMlRecommendedMove"),
+                        ai_ml_confidence=shadow_ai_data.get("aiMlConfidence"),
+                        ai_ml_win_probability=shadow_ai_data.get("aiMlWinProbability")
+                    )
+                    print(f"Publishing MoveMadeEvent: {move_event_payload}")
+                    rabbitmq_publisher.publish_move_made(move_event_payload)
+
+                # Start background task for shadow AI + event publishing (non-blocking)
+                asyncio.create_task(publish_move_with_shadow_ai(
+                    _session_id, _player_type, _player_side, _move_count,
+                    _board_before, _legal_moves_before,  # Board BEFORE move for shadow AI
+                    _serialised_board, _serialised_legal_moves,  # Board AFTER move for storage
+                    _column
+                ))
 
                 # Check for winner (engine.winner may be int 1/2 or 0 for draw)
                 winner = session.engine.winner
