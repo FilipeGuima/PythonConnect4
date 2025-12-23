@@ -1,10 +1,10 @@
 from pip._internal import req
 
 
-def create_game_created_event(session_id: str, game_id: str, player1_type: str, player2_type: str):
+def create_game_created_event(session_id: str, game_name: str, player1_type: str, player2_type: str):
     return {
         "sessionId": session_id,
-        "gameId": game_id,
+        "game": game_name,
         "player1": player1_type,
         "player2": player2_type
     }
