@@ -5,7 +5,7 @@ class InvalidPlayerType(Exception):
 def convert_player_type(raw: str) -> str:
     """
     Convert flexible user input into one of the valid Java enum names:
-        HUMAN, AI_EASY, AI_MEDIUM, AI_HARD
+        HUMAN, AI_EASY, AI_MEDIUM, AI_HARD, AI_ML
     """
 
     if not raw:
@@ -27,7 +27,12 @@ def convert_player_type(raw: str) -> str:
 
         "hard": "AI_HARD",
         "ai_hard": "AI_HARD",
-        "ai-hard": "AI_HARD"
+        "ai-hard": "AI_HARD",
+
+        "AI-ML" : "AI_ML",
+        "ml": "AI_ML",
+        "ai_ml": "AI_ML",
+        "ai-ml": "AI_ML"
     }
 
     if normalized not in mapping:
