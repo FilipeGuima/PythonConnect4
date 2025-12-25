@@ -40,6 +40,8 @@ async def maybe_trigger_ai_turn(session):
     ai_response = await request_ai_move(ai_request)
     ai_move = int(ai_response["recommendedMove"])
 
+    #if (ai_response["winProbability"]):
+
     # Apply AI move
     session.engine.make_move(ai_move)
 
