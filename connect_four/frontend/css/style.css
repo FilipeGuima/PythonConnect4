@@ -46,16 +46,25 @@ h1 {
     border-radius: 10px;
     box-shadow: 0px 0px 10px rgba(0,0,0,0.08);
     width: 150px;
-    height: 94px;              /* fixed height to prevent reflow */
+    height: 120px;              /* fixed height to prevent reflow */
     font-size: 18px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
     align-items: center;
     justify-content: center;
     transition: box-shadow .12s ease, border-color .12s ease;
     box-sizing: border-box;
     border: 3px solid transparent; /* reserve border space to avoid layout shift */
+}
+
+.win-probability {
+    font-size: 14px;
+    font-weight: bold;
+    color: #555;
+    background: #f0f0f0;
+    padding: 4px 10px;
+    border-radius: 4px;
 }
 
 .player-card.active {

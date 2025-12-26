@@ -1,3 +1,4 @@
+import asyncio
 from fastapi import WebSocket, WebSocketDisconnect, APIRouter
 
 from connect_four.backend.app.events.dto import create_move_made_event, create_game_result_event
@@ -5,6 +6,42 @@ from connect_four.backend.app.services.multiplayer import multiplayer_manager, s
 from connect_four.backend.app.events.rabbitmq_publisher import rabbitmq_publisher
 from connect_four.backend.app.services.ai_turn_manager import maybe_trigger_ai_turn
 from connect_four.backend.app.services.achievement_service import achievement_service
+from connect_four.backend.app.services.win_probability_service import fetch_win_probability
+
+
+async def update_win_probability_cache(session, move_number: int):
+    try:
+        win_prob_data = None
+        last_move_number = -1
+        for attempt in range(5):
+            await asyncio.sleep(0.3)
+            win_prob_data = await fetch_win_probability(session.session_id)
+            if win_prob_data:
+                fetched_move = win_prob_data.get("moveNumber", -1)
+                if fetched_move >= move_number:
+                    break
+                last_move_number = fetched_move
+                win_prob_data = None
+        if win_prob_data:
+            p1 = win_prob_data.get("player1WinProbability")
+            p2 = win_prob_data.get("player2WinProbability")
+            updated = False
+            if p1 is not None:
+                session.cached_player1_win_prob = p1
+                updated = True
+            if p2 is not None:
+                session.cached_player2_win_prob = p2
+                updated = True
+
+            if updated:
+                for pid, player in session.players.items():
+                    await send_to_player(player, {
+                        "action": "win_probability_update",
+                        "player1_win_probability": session.cached_player1_win_prob,
+                        "player2_win_probability": session.cached_player2_win_prob
+                    })
+    except Exception as e:
+        print(f"Background win probability fetch failed: {e}")
 
 router = APIRouter(prefix="/ws", tags=["WebSocket"])
 
@@ -160,6 +197,15 @@ async def websocket_endpoint(websocket: WebSocket, session_id: str, player_id: s
 
                 # Broadcast new state to human players
                 current_player_side = 1 if session.current_turn_player == player_ids[0] else 2
+
+                # Fire background task to fetch and cache win probability (non-blocking)
+                current_move_number = session.engine.get_move_count()
+                asyncio.create_task(update_win_probability_cache(session, current_move_number))
+
+                # Use cached win probability values (persists between updates)
+                player1_win_prob = session.cached_player1_win_prob
+                player2_win_prob = session.cached_player2_win_prob
+
                 for pid, player in session.players.items():
                     await send_to_player(player, {
                         "action": "update",
@@ -168,7 +214,9 @@ async def websocket_endpoint(websocket: WebSocket, session_id: str, player_id: s
                         # broadcast numeric winner (1/2) or 0 for draw or None
                         "winner": winner_val,
                         "player_ids": list(session.players.keys()),  # dynamic IDs
-                        "current_player_id": session.current_turn_player
+                        "current_player_id": session.current_turn_player,
+                        "player1_win_probability": player1_win_prob,
+                        "player2_win_probability": player2_win_prob
                     })
 
                 # for dynamic difficulty adjustment

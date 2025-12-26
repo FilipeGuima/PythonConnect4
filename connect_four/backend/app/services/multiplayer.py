@@ -20,6 +20,8 @@ class GameSession:
         self.player_types: Dict[str, str] = {}  # "HUMAN", "AI_EASY", etc.
         self.current_turn_player: str = None
         self.dynamic_difficulty: bool = False
+        self.cached_player1_win_prob: float = None
+        self.cached_player2_win_prob: float = None
 
     def add_player(self, player_id: str, websocket: WebSocket, player_type: str = "HUMAN"):
         if player_id in self.players:

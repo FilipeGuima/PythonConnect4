@@ -7,6 +7,8 @@ const errorBox = document.getElementById("error-message");
 const player1Card = document.getElementById("player1");
 const player2Card = document.getElementById("player2");
 const returnBtn = document.getElementById("return-btn");
+const player1WinProb = document.getElementById("player1-win-prob");
+const player2WinProb = document.getElementById("player2-win-prob");
 
 
 
@@ -49,6 +51,18 @@ function updatePlayerHighlight() {
             if (playerNum === 1) player2Card.classList.add("active");
             else player1Card.classList.add("active");
         }
+    }
+}
+
+function updateWinProbability(player1Prob, player2Prob) {
+    if (player1Prob !== null && player1Prob !== undefined) {
+        const p1Percent = (player1Prob * 100).toFixed(1);
+        player1WinProb.textContent = `Win: ${p1Percent}%`;
+    }
+
+    if (player2Prob !== null && player2Prob !== undefined) {
+        const p2Percent = (player2Prob * 100).toFixed(1);
+        player2WinProb.textContent = `Win: ${p2Percent}%`;
     }
 }
 
@@ -142,6 +156,11 @@ ws.onmessage = (event) => {
         return;
     }
 
+    if (msg.action === "win_probability_update") {
+        updateWinProbability(msg.player1_win_probability, msg.player2_win_probability);
+        return;
+    }
+
     // --- update board + game state ---
     if (msg.board) {
         board = msg.board;
@@ -168,6 +187,8 @@ ws.onmessage = (event) => {
         }
 
         renderBoard();
+
+        updateWinProbability(msg.player1_win_probability, msg.player2_win_probability);
 
         // --- WINNER HANDLING ---
         if (winner !== null) {
