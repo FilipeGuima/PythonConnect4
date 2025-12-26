@@ -1,4 +1,3 @@
-from pip._internal import req
 
 
 def create_game_created_event(session_id: str, game_name: str, player1_type: str, player2_type: str):

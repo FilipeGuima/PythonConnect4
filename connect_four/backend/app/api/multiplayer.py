@@ -154,9 +154,9 @@ async def websocket_endpoint(websocket: WebSocket, session_id: str, player_id: s
                     if win_type == "VERTICAL":
                         await _try_unlock_and_notify(winner_player_id, "00000000-0000-0000-0000-000000000012")
                     if win_type == "DIAGONAL":
-                        await _try_unlock_and_notify(winner_player_id, "00000000-0000-0000-000000000013")
+                        await _try_unlock_and_notify(winner_player_id, "00000000-0000-0000-0000-000000000013")
                     if win_type == "HORIZONTAL":
-                        await _try_unlock_and_notify(winner_player_id, "00000000-0000-0000-000000000014")
+                        await _try_unlock_and_notify(winner_player_id, "00000000-0000-0000-0000-000000000014")
 
                     # 3) Speedster
                     if move_count < 10:
